@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CinéADN" />
-  <meta name="cineadn-version" content="2026-12-13.23" />
+  <meta name="cineadn-version" content="2026-12-13.24" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>CinéADN • Mon Radar IA</title>
@@ -635,7 +635,7 @@
     <div class="brand-logo">🎬</div>
     <div>
       <h1>CinéADN</h1>
-      <span id="headerStats">0 notée • 0 de côté • 0 talent</span> <span class="app-version-tag">· v2026-12-13.23</span>
+      <span id="headerStats">0 notée • 0 de côté • 0 talent</span> <span class="app-version-tag">· v2026-12-13.24</span>
     </div>
   </div>
   <div class="header-actions">
@@ -707,6 +707,7 @@
       <button class="pill" id="mode-btn-unseen" onclick="setCollectionMode('unseen', this)">De côté (<span id="countUnseen">0</span>)</button>
       <button class="pill" id="mode-btn-seasons" onclick="setCollectionMode('seasons', this)">Nouvelles saisons (<span id="countSeasonsAlerts">0</span>)</button>
     </div>
+    <button class="home-quick-btn express" style="width:100%;margin:2px 0 14px" onclick="openExpressFromHome()"><span>⚡ Notation express</span><span class="hq-sub">Notes flash · 5 secondes par titre, la note seule suffit</span></button>
 
     <div id="catalogView">
       <div class="search-box" style="margin-bottom:10px;">
@@ -805,7 +806,7 @@
         <button class="btn-primary" style="flex:2; margin-top:0;" onclick="syncFromPistache(true)">Synchroniser maintenant</button>
       </div>
       <div class="section-sub" id="pistacheSyncStatus" style="margin-top:8px;"></div>
-      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.23 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
+      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.24 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
     </div>
 
     <div class="card" style="border-color:rgba(139,92,246,0.4);">
@@ -5355,7 +5356,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   // reste ancienne, BANDEAU VISIBLE avec bouton de rechargement forcé.
   // Jamais de rechargement pendant une notation en cours : le bandeau
   // attend, les données locales ne sont jamais touchées.
-  const APP_VERSION='2026-12-13.23';
+  const APP_VERSION='2026-12-13.24';
   let appVersionCheckAt=0;
   let pendingAppVersion='';
   function versionNumber(v){
