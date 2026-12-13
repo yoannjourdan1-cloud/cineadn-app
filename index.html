@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CinéADN" />
-  <meta name="cineadn-version" content="2026-12-13.22" />
+  <meta name="cineadn-version" content="2026-12-13.23" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>CinéADN • Mon Radar IA</title>
@@ -493,12 +493,20 @@
       font-size: 10px; font-weight: 900; line-height: 1; border: 1px solid rgba(255,255,255,.35);
     }
     .nav-badge.show { display: grid; }
-    .home-quick-row { display: flex; gap: 8px; margin: -6px 0 14px; }
+    .home-quick-row { display: grid; grid-template-columns: 1.35fr 1fr; gap: 8px; margin: -4px 0 12px; }
     .home-quick-btn {
-      flex: 1; min-width: 0; background: rgba(255,255,255,.045); color: var(--text);
-      border: 1px solid var(--border); border-radius: 12px; padding: 10px 8px;
-      font: inherit; font-size: 13px; font-weight: 750; cursor: pointer; white-space: nowrap;
+      min-width: 0; min-height: 58px; background: rgba(255,255,255,.045); color: var(--text);
+      border: 1px solid var(--border); border-radius: 14px; padding: 9px 10px;
+      font: inherit; font-size: 14px; font-weight: 850; cursor: pointer; text-align: left;
+      display: flex; flex-direction: column; justify-content: center; gap: 2px;
     }
+    .home-quick-btn .hq-sub { font-size: 11.5px; font-weight: 650; color: var(--text-muted); line-height: 1.25; }
+    .home-quick-btn.express {
+      background: linear-gradient(135deg, rgba(232,192,122,.95), rgba(217,168,78,.92));
+      color: #1a1430; border-color: rgba(232,192,122,.9);
+      box-shadow: 0 8px 22px rgba(232,192,122,.22);
+    }
+    .home-quick-btn.express .hq-sub { color: rgba(26,20,48,.72); }
     .home-quick-btn:active { transform: scale(.99); }
     @media (max-width: 380px) {
       nav.bottom-nav { padding-left: 2px; padding-right: 2px; }
@@ -627,7 +635,7 @@
     <div class="brand-logo">🎬</div>
     <div>
       <h1>CinéADN</h1>
-      <span id="headerStats">0 notée • 0 de côté • 0 talent</span> <span class="app-version-tag">· v2026-12-13.22</span>
+      <span id="headerStats">0 notée • 0 de côté • 0 talent</span> <span class="app-version-tag">· v2026-12-13.23</span>
     </div>
   </div>
   <div class="header-actions">
@@ -650,11 +658,11 @@
       <div class="q-label">3 · Format</div><div class="choice-row">
         <button class="choice" onclick="setTonight('format','movie',this)">Film</button><button class="choice" onclick="setTonight('format','tv',this)">Série</button><button class="choice" onclick="setTonight('format','anime',this)">Animé</button><button class="choice active" onclick="setTonight('format','any',this)">Peu importe</button></div>
       <button class="btn-primary" onclick="renderTonight()">Trouver mes 3 choix</button><div id="tonightResults" class="tonight-grid"></div></div></div>
-    <div class="new-flow"><button class="new-flow-btn" id="newFlowBtn" onclick="generateNewProposalFlow()"><span class="nf-title">↻ Nouveau flot de propositions</span><span class="nf-sub">Une vingtaine de titres en plus, sans toucher aux actuelles</span><span class="nf-go" id="newFlowLabel">Générer</span></button></div>
     <div class="home-quick-row" aria-label="Accès rapides notation">
-      <button class="home-quick-btn" onclick="openExpressFromHome()">⚡ Notation express</button>
-      <button class="home-quick-btn" onclick="openMyWorksTab()">🎞️ Mes notes (<span id="countRatedHome">0</span>)</button>
+      <button class="home-quick-btn express" onclick="openExpressFromHome()"><span>⚡ Notation express</span><span class="hq-sub">Notes flash · 5 secondes par titre</span></button>
+      <button class="home-quick-btn" onclick="openMyWorksTab()"><span>🎞️ Mes notes (<span id="countRatedHome">0</span>)</span><span class="hq-sub">Tes œuvres déjà notées</span></button>
     </div>
+    <div class="new-flow"><button class="new-flow-btn" id="newFlowBtn" onclick="generateNewProposalFlow()"><span class="nf-title">↻ Nouveau flot de propositions</span><span class="nf-sub">Une vingtaine de titres en plus, sans toucher aux actuelles</span><span class="nf-go" id="newFlowLabel">Générer</span></button></div>
     <div id="actorFilterBanner" style="display:none;margin-bottom:10px"></div><div class="platform-scope">
       <div class="platform-scope-text">
         <div class="platform-scope-title">Seulement mes plateformes</div>
@@ -797,7 +805,7 @@
         <button class="btn-primary" style="flex:2; margin-top:0;" onclick="syncFromPistache(true)">Synchroniser maintenant</button>
       </div>
       <div class="section-sub" id="pistacheSyncStatus" style="margin-top:8px;"></div>
-      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.22 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
+      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.23 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
     </div>
 
     <div class="card" style="border-color:rgba(139,92,246,0.4);">
@@ -5347,7 +5355,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   // reste ancienne, BANDEAU VISIBLE avec bouton de rechargement forcé.
   // Jamais de rechargement pendant une notation en cours : le bandeau
   // attend, les données locales ne sont jamais touchées.
-  const APP_VERSION='2026-12-13.22';
+  const APP_VERSION='2026-12-13.23';
   let appVersionCheckAt=0;
   let pendingAppVersion='';
   function versionNumber(v){
