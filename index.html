@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CinéADN" />
-  <meta name="cineadn-version" content="2026-12-13.25" />
+  <meta name="cineadn-version" content="2026-12-14.26" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>CinéADN • Mon Radar IA</title>
@@ -635,7 +635,7 @@
     <div class="brand-logo">🎬</div>
     <div>
       <h1>CinéADN</h1>
-      <span id="headerStats">0 notée • 0 de côté • 0 talent</span> <span class="app-version-tag">· v2026-12-13.25</span>
+      <span id="headerStats">0 notée • 0 de côté • 0 talent</span> <span class="app-version-tag">· v2026-12-14.26</span>
     </div>
   </div>
   <div class="header-actions">
@@ -806,7 +806,7 @@
         <button class="btn-primary" style="flex:2; margin-top:0;" onclick="syncFromPistache(true)">Synchroniser maintenant</button>
       </div>
       <div class="section-sub" id="pistacheSyncStatus" style="margin-top:8px;"></div>
-      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-13.25 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
+      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-14.26 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
     </div>
 
     <div class="card" style="border-color:rgba(139,92,246,0.4);">
@@ -878,7 +878,7 @@
     <span class="icon">✨</span><span class="nav-label">Pour Toi</span>
   </button>
   <button class="nav-btn" id="nav-aside" onclick="openAsideTab()" aria-label="De côté, tes prochains éléments à voir">
-    <span class="nav-icon-wrap"><span class="icon">🔖</span><span class="nav-badge" id="navPepitesBadge" aria-hidden="true"></span></span><span class="nav-label">De côté</span>
+    <span class="nav-icon-wrap"><span class="icon">🔖</span></span><span class="nav-label">De côté</span>
   </button>
   <button class="nav-btn" onclick="openAddModal()" aria-label="Noter une œuvre" title="Noter une œuvre">
     <span class="nav-add">+</span><span class="nav-label">Noter</span>
@@ -1487,7 +1487,10 @@
           const totalAired=aired.length?Math.max(...aired.map(sec=>sec.season_number)):(d.number_of_seasons||0);
           if(totalAired&&markRatedSeriesAllCaughtUp(item,totalAired))changed=true;
         } const kws=((d.keywords||{}).keywords||(d.keywords||{}).results||[]).map(k=>k.name).filter(Boolean); if(kws.length&&!item.keywords){item.keywords=kws;changed=true;}
+        if(!item.tmdbScore&&d.vote_average)item.tmdbScore=Number(d.vote_average).toFixed(1);
         const creds=d.aggregate_credits||d.credits||{};
+        const castNames=(creds.cast||[]).slice(0,8).map(c=>c.name).filter(Boolean);
+        if(castNames.length&&!(item.actors||[]).length){item.actors=castNames;changed=true;}
         const det=(ep==='tv'?(d.created_by||[]):((creds.crew||[]).filter(c=>c.job==='Director'))).map(c=>({id:c.id||null,name:c.name||'',role:ep==='tv'?'Création':'Réalisation',photo:c.profile_path?`https://image.tmdb.org/t/p/w185${c.profile_path}`:''})).filter(c=>c.name);
         if(det.length&&JSON.stringify(det)!==JSON.stringify(item.creatorsDetailed||[])){item.creatorsDetailed=det;item.creators=det.map(c=>c.name);changed=true;}
       }
@@ -1785,7 +1788,7 @@
     const item=detailItem; if(!item) return;
     const meta=[luxType(item),item.year,durationLabel(item)].filter(Boolean).map(esc).join(' · ');
     const scores=[];
-    scores.push(`<span class="gold"><button class="adn-btn" data-detail-adn onclick="showAdnForDetail()">ADN ${computeAdn(item).score}</button></span>`);
+    scores.push(`<span class="gold"><button class="adn-btn" data-detail-adn onclick="showAdnForDetail()">${predictedLabel(item)} pour toi</button></span>`);
     if(detailContext==='work'&&item.rating) scores.push(`<span class="gold">Ta note ${esc(item.rating)}/10</span>`);
     scores.push(`<span>${platformBadge(item)}</span>`);
     if(detailContext==='unseen') scores.push(asideBadge(item));
@@ -1987,14 +1990,6 @@
     if (ratedHomeEl) ratedHomeEl.textContent = state.works.length;
     const unseenEl = document.getElementById('countUnseen');
     if (unseenEl) unseenEl.textContent = state.unseen.length;
-    const pepitesBadge = document.getElementById('navPepitesBadge');
-    if (pepitesBadge) {
-      const pepites = (state.unseen || []).filter(u => asideLevel(u) === 'pepite').length;
-      pepitesBadge.textContent = pepites > 99 ? '99+' : String(pepites);
-      pepitesBadge.classList.toggle('show', pepites > 0);
-      const asideBtn = document.getElementById('nav-aside');
-      if (asideBtn) asideBtn.setAttribute('aria-label', `De côté, tes prochains éléments à voir${pepites ? `, ${pepites} pépite${pepites > 1 ? 's' : ''}` : ''}`);
-    }
   }
 
   let currentTab = 'foryou';
@@ -2461,8 +2456,8 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
         normalizeItemType(r);
         const adn=computeAdn(r);
         r.score=adn.score;delete r._preScore;
-        const pts=adn.lines.filter(l=>l.pts>0&&!/^Base de compatibilité/.test(l.label)&&!/^Disponible sur tes plateformes/.test(l.label))
-          .map(l=>l.label.replace(/ — rang \d+ · .*$/,'').replace(/ \(cumul décroissant.*$/,''));
+        const pts=(adn.neighbors||[]).filter(n=>n.rating>=8).slice(0,2)
+          .map(n=>'Proche de « '+n.title+' », que tu as noté '+String(n.rating).replace('.',',')+'/10');
         const concrete=[...new Set(pts)].filter(t=>!isGenericWhyPoint(t));
         if(concrete.length>=2) r.matchPoints=concrete.slice(0,3);
         else if(r.sourceWork) r.matchPoints=[`Proche de « ${r.sourceWork} », que tu as noté ${r.sourceRating||''}/10`,genreLabel(r)?`Genre : ${genreLabel(r)}`:'Même famille que tes coups de cœur'];
@@ -3053,7 +3048,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       const meta=[luxType(u),u.year].filter(Boolean).map(esc).join(' · ');
       return `
       <article class="lux-card" style="animation-delay:${Math.min(pos,8)*45}ms">
-        ${luxHero(u,platformBadge(u),`ADN ${score}`,meta,`openDetailFromUnseen(${idx})`,true)}
+        ${luxHero(u,platformBadge(u),predictedLabel(u),meta,`openDetailFromUnseen(${idx})`,true)}
         <div class="lux-body">
           ${typeBadge(u)}${asideBadge(u)}
           ${genreLabel(u)?`<div class="lux-genre">${esc(genreLabel(u))}</div>`:''}
@@ -3651,15 +3646,16 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     return [...new Set([base,base.replace(/\s+/g,''),noArticle,noArticle.replace(/\s+/g,'')].filter(Boolean))];
   }
   function itemIdentity(item){
-    if(!item) return {titles:[],year:'',tmdbId:'',media:''};
-    if(typeof item==='string') return {titles:titleKeyVariants(item),titleGroups:[titleKeyVariants(item)],year:'',tmdbId:'',media:''};
+    if(!item) return {titles:[],mainTitles:[],year:'',tmdbId:'',media:''};
+    if(typeof item==='string') return {titles:titleKeyVariants(item),titleGroups:[titleKeyVariants(item)],mainTitles:titleKeyVariants(String(item).split(/[:\u2013\u2014]|\s-\s/)[0]),year:'',tmdbId:'',media:''};
     const raws=[item.title,item.originalTitle,item.original_title,item.original_name,item.name];
     const seenRaw=new Set(), titleGroups=[];
     raws.forEach(r=>{const b=normalizeTitleKey(r);if(b&&!seenRaw.has(b)){seenRaw.add(b);titleGroups.push(titleKeyVariants(r));}});
     const titles=[...new Set(titleGroups.flat())];
+    const mainTitles=[...new Set(raws.filter(Boolean).flatMap(r=>titleKeyVariants(String(r).split(/[:\u2013\u2014]|\s-\s/)[0])))];
     const yearMatch=String(item.year||item.release_date||item.first_air_date||'').match(/(19|20)\d{2}/);
     return {
-      titles,titleGroups,
+      titles,titleGroups,mainTitles,
       year:yearMatch?yearMatch[0]:'',
       tmdbId:String(item.tmdbId||item.tmdb_id||''),
       media:itemMediaType(item)||''
@@ -3668,16 +3664,35 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   function identitiesMatch(a,b){
     if(!a||!b) return false;
     const ia=a.titles?a:itemIdentity(a), ib=b.titles?b:itemIdentity(b);
-    if(ia.tmdbId&&ib.tmdbId&&ia.tmdbId===ib.tmdbId&&(!ia.media||!ib.media||ia.media===ib.media)) return true;
+    if(ia.tmdbId&&ib.tmdbId&&ia.tmdbId===ib.tmdbId){
+      if(!ia.media||!ib.media||ia.media===ib.media) return true;
+      // Même identifiant mais média différent : ce n'est la même œuvre
+      // que si un titre concorde aussi (sinon film et série homonymes
+      // d'identifiants TMDB distincts par média se confondraient).
+      if(ia.titles.some(t=>ib.titles.includes(t))) return true;
+    }
     const shared=ia.titles.filter(t=>ib.titles.includes(t));
-    if(!shared.length) return false;
+    const yearOk=!ia.year||!ib.year||Math.abs(Number(ia.year)-Number(ib.year))<=1;
+    if(!shared.length){
+      // Titre principal commun (« Dune » vs « Dune : Deuxième partie ») :
+      // seulement si un identifiant TMDB manque (lot IA sans id), sinon
+      // les suites d'une saga seraient confondues avec l'original.
+      if((!ia.tmdbId||!ib.tmdbId)&&yearOk&&(ia.mainTitles||[]).some(t=>(ib.mainTitles||[]).includes(t)))return true;
+      return false;
+    }
+    // Deux identifiants TMDB différents : un titre commun ne suffit que
+    // si les années concordent (remakes et suites écartés).
+    if(ia.tmdbId&&ib.tmdbId&&ia.tmdbId!==ib.tmdbId&&!yearOk)return false;
     // Titre français ET original communs : même œuvre, même si l'année
     // annoncée diffère d'une source à l'autre.
     const groupsA=(ia.titleGroups||[ia.titles]).filter(g=>g.some(t=>ib.titles.includes(t))).length;
     const groupsB=(ib.titleGroups||[ib.titles]).filter(g=>g.some(t=>ia.titles.includes(t))).length;
     if(Math.min(groupsA,groupsB)>=2) return true;
-    // Un seul titre commun : l'année départage les homonymes/remakes.
-    if(ia.year&&ib.year&&ia.year!==ib.year) return false;
+    // Un seul titre commun : l'année départage les homonymes/remakes,
+    // avec tolérance d'un an (festival vs sortie, première diffusion
+    // vs saison, lot IA approximatif). C'était la cause principale des
+    // œuvres notées qui revenaient dans les propositions.
+    if(!yearOk) return false;
     return true;
   }
   function sameWork(a,b){return identitiesMatch(itemIdentity(a),itemIdentity(b));}
@@ -3990,7 +4005,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       const qFr=encodeURIComponent(r.title),qOrig=encodeURIComponent(r.originalTitle||r.title);
       const unknownHead = recIdx===firstUnknownIdx ? `<div class="platform-unknown-head">Plateforme à vérifier (${unknownInList})<small>Ces propositions restent visibles en fin de liste tant que leur disponibilité française n’est pas confirmée.</small></div>` : '';
       return unknownHead + `<article class="lux-card" style="animation-delay:${Math.min(recIdx,8)*45}ms">
-        ${luxHero(r,platformBadge(r),`<button class="adn-btn" onclick="event.stopPropagation();showAdnDetail(${recIdx})">ADN ${r._adj}</button>`,meta,`openDetailFromRec(${recIdx})`,false)}
+        ${luxHero(r,platformBadge(r),`<button class="adn-btn" onclick="event.stopPropagation();showAdnDetail(${recIdx})">${predictedLabel(r)}</button>`,meta,`openDetailFromRec(${recIdx})`,false)}
         <div class="lux-body">
           ${typeBadge(r)}${isNewRec(r)?'<span class="new-badge">Nouveau</span>':''}
           ${synopsisBlock(r)}
@@ -4043,7 +4058,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
               const res = await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${state.tmdbKey}&language=fr-FR&query=${encodeURIComponent(item.title)}`);
               const data = await res.json();
               const results=(data.results||[]).filter(h=>h.media_type==='movie'||h.media_type==='tv');
-              const hit = results.find(h=>normalizeTitleKey(h.title||h.name)===normalizeTitleKey(item.title)||normalizeTitleKey(h.original_title||h.original_name)===normalizeTitleKey(item.originalTitle)) || results[0];
+              const hit = results.find(h=>normalizeTitleKey(h.title||h.name)===normalizeTitleKey(item.title)||normalizeTitleKey(h.original_title||h.original_name)===normalizeTitleKey(item.originalTitle)||normalizeTitleKey(h.title||h.name)===normalizeTitleKey(item.originalTitle)||normalizeTitleKey(h.original_title||h.original_name)===normalizeTitleKey(item.title));
               if (hit) {
                 item.tmdbId = item.tmdbId || hit.id;
                 if (hit.poster_path && !item.poster) item.poster = `https://image.tmdb.org/t/p/w300${hit.poster_path}`;
@@ -4888,7 +4903,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     }
     if(changed){saveState();renderRecommendations();renderActors();}
   }
-  function computeAdn(item){
+  function computeAdnLegacy(item){
     if(!item)return{score:0,lines:[]};
     const txt=adnThemeText(item); const lines=[]; let score=ADN_PARAMS.base;
     lines.push({label:'Base de compatibilité',pts:ADN_PARAMS.base});
@@ -5037,6 +5052,150 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     score=Math.max(ADN_PARAMS.min,Math.min(ADN_PARAMS.max,Math.round(score)));
     return {score,lines};
   }
+
+  // ===== Algorithme v2 (14/12/2026 soir, analyse sur 227 notes) =====
+  // Objectif : prédire la note de Yo, pas un score abstrait, et pas le
+  // goût de millions de gens. Mélange validé en leave-one-out sur ses
+  // 226 notes (Arcane exclu, anomalie connue) : erreur moyenne 1,23 pt,
+  // contre 1,39 pour sa moyenne et 1,26 pour l'ancien moteur seul.
+  //   prédite = sa moyenne
+  //     + 0,4 × (voisins les plus proches parmi SES œuvres − moyenne)
+  //     + 0,5 × marqueurs appris lissés (genres, mots-clés, créateurs, règles)
+  //     + 0,5 × (ancien moteur thématique converti en note − moyenne)
+  // Mots-clés cochés : signal par œuvre (ancres), jamais un compteur.
+  // Critique : garde-fou qualité seulement, dans l'ancien moteur.
+  const V2_STOP_KW=new Set(['based on novel or book','based on comic','aftercreditsstinger','duringcreditsstinger','female protagonist','lgbt','gay theme','woman director','sequel','superhero','3d animation','new york city','hero','villain','friendship','family','love','death','school','teenager','relationship','marriage','police','detective','killer','secret','danger','adventure']);
+  const V2_THEMES=[
+    ['deuil',/deuil|perte|grief|loss of loved|mort de|disparition|missing person/],
+    ['surnaturel',/surnaturel|fantome|demon|possession|haunted|ghost|supernatural|mytholog|occulte|paranormal|witch|sorciere/],
+    ['angoisse',/angoisse|suspense|thriller|horreur|horror|terreur|malaise|huis clos/],
+    ['magie',/magie|magic|wizard|witch|sorciere|conte|feerie|enchant/],
+    ['mondes',/saga|univers|royaume|empire|fantastique|fantasy|dystop|world/],
+    ['emotion',/emouv|poignant|triste|larmes|sentimental|depressing|grosse emotion/],
+    ['musique',/musique|music|chanson|bande son|musical/],
+    ['sensuel',/sensuel|desir|corps|identite|queer|addiction|sexual/],
+    ['survie',/survie|survival|apocalyp|invasion|extraterrestre|pandemie|post apocalyptic/],
+    ['comedie',/comedie|comedy|sitcom|satire|humour|parodie/]
+  ];
+  function v2Text(item){
+    return normalizeTitleKey([item.title,item.originalTitle,item.synopsis,item.overview,
+      (item.keywords||[]).join(' '),(item.posTags||[]).join(' ')].filter(Boolean).join(' '));
+  }
+  function v2Features(item){
+    const f=new Map();
+    (item.keywords||[]).forEach(k=>{const key=String(k).toLowerCase();if(!V2_STOP_KW.has(key))f.set('kw:'+key,3);});
+    itemGenreIds(item).forEach(g=>f.set('g:'+g,1.2));
+    itemCreatorsDetailed(item).forEach(c=>f.set('cr:'+normalizeTitleKey(c.name),4));
+    (item.actors||[]).forEach(a=>{if(a)f.set('ac:'+normalizeTitleKey(a),2);});
+    const t=v2Text(item);
+    V2_THEMES.forEach(([name,re])=>{if(re.test(t))f.set('th:'+name,2);});
+    const type=normalizeItemType({...item}).type;
+    if(type)f.set('type:'+type,0.4);
+    if(item.year)f.set('dec:'+String(item.year).slice(0,3),0.3);
+    return f;
+  }
+  let _v2Cache=null,_v2Key='';
+  function v2Model(){
+    const works=(state.works||[]).filter(w=>Number(w.rating)>0&&normalizeTitleKey(w.title)!=='arcane');
+    const key=works.map(w=>w.title+':'+w.rating+':'+(w.keywords||[]).length+':'+(w.creators||[]).join(',')).join('|');
+    if(_v2Cache&&_v2Key===key)return _v2Cache;
+    const mu=works.length?works.reduce((a,w)=>a+Number(w.rating),0)/works.length:7;
+    const feats=works.map(v2Features);
+    const norms=feats.map(f=>Math.sqrt([...f.values()].reduce((a,v)=>a+v*v,0))||1);
+    // Déviations lissées par marqueur (genre, mot-clé, créateur)
+    const devMaps={genre:new Map(),kw:new Map(),creator:new Map()};
+    const addDev=(map,k,rating)=>{const cur=map.get(k)||{sum:0,n:0};cur.sum+=rating;cur.n++;map.set(k,cur);};
+    works.forEach(w=>{
+      itemGenreIds(w).forEach(g=>addDev(devMaps.genre,g,Number(w.rating)));
+      (w.keywords||[]).forEach(k=>{const key=String(k).toLowerCase();if(!V2_STOP_KW.has(key))addDev(devMaps.kw,key,Number(w.rating));});
+      itemCreatorsDetailed(w).forEach(c=>addDev(devMaps.creator,normalizeTitleKey(c.name),Number(w.rating)));
+    });
+    _v2Cache={works,mu,feats,norms,devMaps};
+    _v2Key=key;
+    return _v2Cache;
+  }
+  function v2Deviation(map,key,mu,cap,k){
+    const cur=map.get(key);
+    if(!cur||cur.n<3)return 0;
+    const d=((cur.sum+mu*(k||5))/(cur.n+(k||5)))-mu;
+    return Math.max(-cap,Math.min(cap,d));
+  }
+  function v2MarkerAdj(item,model,lines){
+    const mu=model.mu; let adj=0;
+    const parts=[];
+    const collect=(label,values,map,cap,k,weight)=>{
+      const devs=values.map(v=>v2Deviation(map,v,mu,cap,k)).filter(d=>Math.abs(d)>0.05)
+        .sort((a,b)=>Math.abs(b)-Math.abs(a)).slice(0,4);
+      const sum=devs.reduce((a,d,i)=>a+d*Math.pow(0.6,i),0)*weight;
+      if(Math.abs(sum)>0.03)parts.push({label,pts:sum});
+      return sum;
+    };
+    adj+=collect('Marqueurs genres appris de tes notes',itemGenreIds(item),model.devMaps.genre,0.9,5,0.55);
+    adj+=collect('Marqueurs thématiques appris de tes notes',
+      (item.keywords||[]).map(k=>String(k).toLowerCase()).filter(k=>!V2_STOP_KW.has(k)),
+      model.devMaps.kw,1.0,5,0.45);
+    adj+=collect('Créateurs appris de tes notes',
+      itemCreatorsDetailed(item).map(c=>normalizeTitleKey(c.name)),
+      model.devMaps.creator,1.2,3,0.5);
+    // Règles conditionnelles et repoussoirs validés avec Yo
+    const t=v2Text(item); const genreIds=itemGenreIds(item);
+    const rules=[];
+    if(/star wars/.test(t))rules.push({label:'Star Wars : repoussoir déclaré',pts:-2.5});
+    if(genreIds.includes(35)&&!genreIds.includes(18))rules.push({label:'Comédie sans drame : ton genre le plus faible (6,0/10 sur 50 notes)',pts:-0.55});
+    if((item.keywords||[]).some(k=>['sitcom','spin off'].includes(String(k).toLowerCase())))rules.push({label:'Sitcom / spin-off : repoussoir net dans tes notes',pts:-0.7});
+    if(/\bguerre\b|mafia|cartel|drogue|espionnage|\bspy\b/.test(t)&&!/mobland/.test(t))rules.push({label:'Guerre / drogue / mafia / espionnage : pas ton truc',pts:-0.7});
+    if(/satire/.test(t))rules.push({label:'Ton satirique : tu décroches (Mickey 17, Don’t Look Up)',pts:-0.45});
+    if(genreIds.includes(27)&&genreIds.includes(35))rules.push({label:'Horreur + comédie : l’horreur que tu aimes est frontale, pas comique',pts:-0.6});
+    rules.forEach(r=>{adj+=r.pts;parts.push(r);});
+    adj=Math.max(-1.6,Math.min(1.6,adj));
+    parts.forEach(p=>lines.push({label:p.label,pts:adnRound(p.pts*0.5)}));
+    return adj;
+  }
+  function computeAdn(item){
+    if(!item)return{score:0,predicted:0,lines:[]};
+    const legacy=computeAdnLegacy(item);
+    const model=v2Model();
+    const mu=model.mu;
+    const lines=[];
+    // Voisins les plus proches parmi ses œuvres notées (ancres et répulsions)
+    const f=v2Features(item);
+    const normF=Math.sqrt([...f.values()].reduce((a,v)=>a+v*v,0))||1;
+    const sims=[];
+    model.works.forEach((w,i)=>{
+      if(sameWork(w,item))return;
+      let inter=0;
+      f.forEach((v,k)=>{const ov=model.feats[i].get(k);if(ov)inter+=Math.min(v,ov);});
+      const sim=inter/(normF*model.norms[i]);
+      if(sim>0.02)sims.push({sim,work:w});
+    });
+    sims.sort((a,b)=>b.sim-a.sim);
+    const neighbors=sims.slice(0,12);
+    let neighborPred=mu;
+    if(neighbors.length){
+      let num=0,den=0;
+      neighbors.forEach(({sim,work})=>{const wt=Math.pow(sim,1.5);num+=wt*Number(work.rating);den+=wt;});
+      neighborPred=(num+0.05*mu)/(den+0.05);
+    }
+    const markerAdj=v2MarkerAdj(item,model,lines);
+    const legacyPred=4.51+0.0577*legacy.score;
+    let predicted=mu+0.4*(neighborPred-mu)+0.5*markerAdj+0.5*(legacyPred-mu);
+    predicted=Math.max(1,Math.min(10,predicted));
+    const score=Math.max(5,Math.min(98,Math.round(predicted*12.5-18)));
+    const anchors=neighbors.filter(n=>Number(n.work.rating)>=8.5).slice(0,3);
+    const repulsions=neighbors.filter(n=>Number(n.work.rating)<=5.5).slice(0,2);
+    const head=[{label:'Ta moyenne sur '+model.works.length+' notes',pts:adnRound(mu)}];
+    if(neighbors.length)head.push({label:'Proche de tes œuvres : '+neighbors.slice(0,3).map(n=>'« '+n.work.title+' » ('+String(n.work.rating).replace('.',',')+'/10)').join(', '),pts:adnRound(0.4*(neighborPred-mu))});
+    if(repulsions.length)head.push({label:'Attention, proche de déceptions : '+repulsions.map(n=>'« '+n.work.title+' » ('+String(n.work.rating).replace('.',',')+'/10)').join(', '),pts:0});
+    head.push({label:'Moteur thématique et garde-fou qualité (critique)',pts:adnRound(0.5*(legacyPred-mu))});
+    return {score,predicted:adnRound(predicted),lines:[...head,...lines],
+      neighbors:neighbors.map(n=>({title:n.work.title,rating:n.work.rating,sim:adnRound(n.sim*100)/100})),
+      legacyScore:legacy.score,legacyLines:legacy.lines};
+  }
+  function predictedLabel(item){
+    const a=computeAdn(item);
+    return 'Prédit '+String(a.predicted).replace('.',',')+'/10';
+  }
+
   // Notation des réalisateurs / créateurs, 1 à 5 étoiles
   let directorRateTarget=null;
   function openDirectorRatingByIndex(i){const c=(window._detailCreators||[])[i];if(c)openDirectorRating(c.name,c.id||null,c.photo||'');}
@@ -5054,7 +5213,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     saveState(); renderActors(); renderRecommendations();
     document.getElementById('directorRateModal').classList.remove('open');
     document.querySelectorAll('[data-director-stars]').forEach(el=>{if(el.getAttribute('data-director-stars')===key){el.textContent=n>0?('★'.repeat(n)+'☆'.repeat(5-n)+' '+n+'/5'):'☆ Noter 1-5';el.style.color=n>0?'':'var(--text-muted)';}});
-    if(detailItem){const b=document.querySelector('[data-detail-adn]');if(b)b.textContent='ADN '+computeAdn(detailItem).score;}
+    if(detailItem){const b=document.querySelector('[data-detail-adn]');if(b)b.textContent=predictedLabel(detailItem)+' pour toi';}
     const ptsTxt={5:'+8 ADN',4:'+6 ADN',3:'+2 ADN',2:'−2 ADN',1:'−8 ADN'}[n]||'';
     showToast(n>0?`🎬 ${name} : ${n}/5 · ${ptsTxt} (plafond réalisateurs ±4) · onglet Casting`:`Note retirée pour ${name}`);
   }
@@ -5076,8 +5235,8 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   function removeDirectorByIndex(i){const a=(window._castingDirectors||[])[i];if(!a)return;directorRateTarget={name:a.name,id:a.id||null,photo:a.photo||''};rateDirector(0);}
   function showAdn(item){
     const a=computeAdn(item);
-    document.getElementById('adnTitle').textContent='ADN '+a.score+' · '+(item.title||'');
-    document.getElementById('adnLines').innerHTML=a.lines.map(l=>`<div class="adn-line"><span>${esc(l.label)}</span><b>${adnFmt(l.pts)}</b></div>`).join('')+`<div class="adn-line"><span><strong>Total (plafonné 5-98, arrondi)</strong></span><b>${a.score}</b></div>`;
+    document.getElementById('adnTitle').textContent='Note prédite pour toi : '+String(a.predicted).replace('.',',')+'/10 · '+(item.title||'');
+    document.getElementById('adnLines').innerHTML=a.lines.map(l=>`<div class="adn-line"><span>${esc(l.label)}</span><b>${adnFmt(l.pts)}</b></div>`).join('')+`<div class="adn-line"><span><strong>Note prédite pour toi</strong></span><b>${String(a.predicted).replace('.',',')}/10</b></div>`;
     document.getElementById('adnModal').classList.add('open');
   }
   function showAdnDetail(idx){const r=(window._renderedRecs||[])[idx];if(r)showAdn(r);}
@@ -5094,7 +5253,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     if(!risk.length)return '';
     window._riskRecs=risk;
     return `<div class="risk-head">🎲 Découvertes à risque</div><div class="risk-sub">À part du classement principal : moins de points communs, mais une vraie chance de te surprendre.</div>`+
-      risk.map((r,i)=>`<div class="tonight-card">${r.poster?`<img src="${esc(r.poster)}" alt="" onclick="openDetail(window._riskRecs[${i}],'rec',0)">`:''}<div style="flex:1"><b>${esc(r.title)} · ADN ${r._adj}</b><small>${esc(platformBadge(r))} · ${esc((r.synopsis||'').slice(0,110))}</small><br><a class="watch-btn" href="${watchUrl(r)}" target="_blank" rel="noopener">▶ Regarder</a></div></div>`).join('');
+      risk.map((r,i)=>`<div class="tonight-card">${r.poster?`<img src="${esc(r.poster)}" alt="" onclick="openDetail(window._riskRecs[${i}],'rec',0)">`:''}<div style="flex:1"><b>${esc(r.title)} · ${predictedLabel(r)}</b><small>${esc(platformBadge(r))} · ${esc((r.synopsis||'').slice(0,110))}</small><br><a class="watch-btn" href="${watchUrl(r)}" target="_blank" rel="noopener">▶ Regarder</a></div></div>`).join('');
   }
   // Ce soir
   let tonightPrefs={time:'evening',mood:'emotion',format:'any'};
@@ -5127,7 +5286,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     for(const x of scored){ if(picked.length>=3)break; const plat=platformBadge(x.r); if(picked.length&&usedPlat.has(plat)&&usedType.has(x.r.type)&&scored.length>6)continue; picked.push(x.r);usedPlat.add(plat);usedType.add(x.r.type); }
     for(const x of scored){if(picked.length>=3)break;if(!picked.includes(x.r))picked.push(x.r);}
     window._tonightRecs=picked;
-    box.innerHTML=picked.length?picked.map((r,i)=>{const asideLabel=r._asideLevel==='pepite'?'⭐ Pépite de côté · ':r._asideLevel==='idee'?'💡 Idée de côté · ':'';const detailCall=r._asideLevel?`openDetailFromUnseen(${r._asideIdx})`:`openDetail(window._tonightRecs[${i}],'rec',0)`;return `<div class="tonight-card">${r.poster?`<img src="${esc(r.poster)}" alt="" onclick="${detailCall}">`:''}<div style="flex:1"><b>${i===0?'⭐ Premier choix · ':''}${asideLabel}${esc(r.title)} · ADN ${r._adj}</b><small>${esc(platformBadge(r))} · ${esc(luxType(r))}${r.year?' · '+esc(r.year):''}<br>${esc((r.synopsis||'').slice(0,130))}</small><br><a class="watch-btn" href="${watchUrl(r)}" target="_blank" rel="noopener">▶ Regarder sur ${esc(platformBadge(r))}</a> <button class="pill" onclick="${detailCall}">Fiche</button></div></div>`;}).join('')
+    box.innerHTML=picked.length?picked.map((r,i)=>{const asideLabel=r._asideLevel==='pepite'?'⭐ Pépite de côté · ':r._asideLevel==='idee'?'💡 Idée de côté · ':'';const detailCall=r._asideLevel?`openDetailFromUnseen(${r._asideIdx})`:`openDetail(window._tonightRecs[${i}],'rec',0)`;return `<div class="tonight-card">${r.poster?`<img src="${esc(r.poster)}" alt="" onclick="${detailCall}">`:''}<div style="flex:1"><b>${i===0?'⭐ Premier choix · ':''}${asideLabel}${esc(r.title)} · ${predictedLabel(r)}</b><small>${esc(platformBadge(r))} · ${esc(luxType(r))}${r.year?' · '+esc(r.year):''}<br>${esc((r.synopsis||'').slice(0,130))}</small><br><a class="watch-btn" href="${watchUrl(r)}" target="_blank" rel="noopener">▶ Regarder sur ${esc(platformBadge(r))}</a> <button class="pill" onclick="${detailCall}">Fiche</button></div></div>`;}).join('')
       :'<div class="section-sub">Aucun choix accessible avec ces critères. Élargis le temps ou le format, ou regarde la liste complète ci-dessous.</div>';
   }
   // Refus
@@ -5175,7 +5334,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     // Le badge ADN de la fiche ouverte se met à jour tout de suite :
     // avant, il gardait l'ancien score jusqu'à réouverture de la fiche,
     // d'où l'impression que noter un acteur ne changeait rien.
-    if(detailItem){const b=document.querySelector('[data-detail-adn]');if(b)b.textContent='ADN '+computeAdn(detailItem).score;}
+    if(detailItem){const b=document.querySelector('[data-detail-adn]');if(b)b.textContent=predictedLabel(detailItem)+' pour toi';}
     const ptsTxt={5:'+8 ADN',4:'+5 ADN',3:'+2 ADN',2:'−3 ADN',1:'−10 ADN'}[n]||'';
     showToast(n>0?`⭐ ${name} : ${n}/5 · ${ptsTxt} sur ses œuvres · onglet Casting`:`Note retirée pour ${name}`);
   }
@@ -5281,6 +5440,11 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       state.works=[work,...state.works.filter(w=>!sameWork(w,work))];
       state.unseen=state.unseen.filter(u=>!sameWork(u,work));
       forgetNotSeen(work);
+      // Une œuvre notée ne doit plus exister dans les propositions ni
+      // dans le catalogue en mémoire, pas seulement être masquée.
+      state.aiRecommendations=(state.aiRecommendations||[]).filter(r=>!sameWork(r,work));
+      state.smartRecommendations=(state.smartRecommendations||[]).filter(r=>!sameWork(r,work));
+      catalogItems=(catalogItems||[]).filter(c=>!sameWork(c,work)||sameWork(c,item)&&c===item);
     }else{
       work.rating=expressRating;work.posTags=posTags;work.negTags=negTags;
     }
@@ -5358,7 +5522,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   // reste ancienne, BANDEAU VISIBLE avec bouton de rechargement forcé.
   // Jamais de rechargement pendant une notation en cours : le bandeau
   // attend, les données locales ne sont jamais touchées.
-  const APP_VERSION='2026-12-13.25';
+  const APP_VERSION='2026-12-14.26';
   let appVersionCheckAt=0;
   let pendingAppVersion='';
   function versionNumber(v){
