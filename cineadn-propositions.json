@@ -1,739 +1,736 @@
 {
-  "version": "2026-12-14",
-  "generatedAt": "2026-12-14",
-  "insight": "Aucune notation nouvelle depuis hier dans ton appli Notation, donc ce lot renouvelle par les arrivées de décembre et des pépites remontées. Downton Abbey III sur Netflix, Bring Her Back diffusé aujourd'hui sur Canal+ et Pantheon enfin disponible mènent la danse. J'ai écarté Orgueil et préjugés, Dune : Prophecy et Marianne, trop divisifs ou faibles en exécution malgré des univers qui te parlent.",
+  "version": "2026-12-15",
+  "generatedAt": "2026-12-15T18:20:00+01:00",
+  "insight": "Tes notes du jour (259 au total, Arcane enfin à 10/10, FROM à 8 pour le terrifiant, Winx à 4 et Gen V à 5,5 pour l'exécution) confirment le cap : surnaturel et angoisse oui, mais écriture et jeu d'abord, jamais le genre seul. Le lot met donc Carrie de Flanagan, Dying for Sex et la fin de The Devil's Hour en tête, avec Florence Pugh et Toni Collette en idoles. Les pépites remontées — Pose, Katla, Kaguya, La Forme de l'eau — sont là pour les soirées où tu veux du beau qui fait pleurer.",
   "recommendations": [
     {
-      "title": "Downton Abbey III : Le Grand Final",
-      "originalTitle": "Downton Abbey: The Grand Finale",
-      "year": 2025,
-      "type": "movie",
+      "title": "Carrie",
+      "originalTitle": "Carrie",
+      "year": 2026,
+      "type": "tv",
       "score": 96,
-      "rtScore": "91%",
-      "scScore": "6.4/10",
-      "platform": "Netflix",
+      "rtScore": "85%",
+      "scScore": "6.8/10",
+      "platform": "Prime Video",
       "actors": [
-        "Michelle Dockery",
-        "Hugh Bonneville",
-        "Paul Giamatti"
+        "Summer H. Howell",
+        "Samantha Sloyan",
+        "Matthew Lillard"
       ],
-      "synopsis": "Les Crawley entrent dans les années 1930 entre scandale financier, divorce de Mary et passage de relais à la nouvelle génération. Arrivé sur Netflix le 10 décembre, c'est l'adieu définitif à la saga.",
+      "synopsis": "Recluse sous l'emprise d'une mère fanatique, Carrie entre au lycée public après la mort soudaine de son père. Harcèlement viral et télékinésie naissante la mènent à l'explosion.",
       "matchPoints": [
-        "Downton Abbey vu deux fois chez toi : famille, deuil et transmission sur la durée, comme This Is Us",
-        "Écriture feutrée, personnages attachants et direction artistique d'époque soignée"
+        "Mike Flanagan, l'auteur de Hill House et Sermons de minuit, adapte Stephen King comme Ça, noté 9/10",
+        "Deuil du père combiné aux pouvoirs : ton marqueur n°1 marié au surnaturel"
       ],
-      "reason": "Ton adieu à Downton, arrivé le 10 décembre sur Netflix : la famille que tu as suivie deux fois, une dernière fois."
+      "reason": "Nouveauté Prime Video : Flanagan + King + deuil et pouvoirs, exactement ton mariage de thèmes le plus fort."
     },
     {
-      "title": "Pantheon",
-      "originalTitle": "Pantheon",
-      "year": 2022,
+      "title": "Dying for Sex",
+      "originalTitle": "Dying for Sex",
+      "year": 2025,
       "type": "tv",
       "score": 95,
-      "rtScore": "100%",
-      "scScore": "7.8/10",
-      "platform": "Netflix",
+      "rtScore": "98%",
+      "scScore": "7.4/10",
+      "platform": "Disney+",
       "actors": [
-        "Katie Chang",
-        "Paul Dano",
-        "Daniel Dae Kim"
+        "Michelle Williams",
+        "Jenny Slate",
+        "Rob Delaney"
       ],
-      "synopsis": "Maddie reçoit des messages de son père décédé, dont la conscience a été téléchargée dans le cloud. Animation SF adulte d'après Ken Liu, sur ce qu'on devient après la mort.",
+      "synopsis": "Molly apprend que son cancer est métastatique et incurable. Elle quitte son mari et explore ses désirs pour la première fois, portée par sa meilleure amie.",
       "matchPoints": [
-        "Le titre que tu avais mis de côté en priorité, enfin sur Netflix France",
-        "Deuil + surnaturel technologique, ton mariage de thèmes le plus fort, écriture saluée partout"
+        "Mort annoncée et sensualité sans tabou, dans la lignée d'I May Destroy You que tu as noté",
+        "L'amitié féminine comme vraie histoire d'amour, écriture et jeu au sommet comme This Is Us"
       ],
-      "reason": "Ton repéré prioritaire est enfin là : deuil, conscience téléchargée et grande SF d'auteur en animation."
+      "reason": "RT 98% et SensCritique 7,4 : le drame de fin de vie le mieux écrit du moment, sensuel et bouleversant."
     },
     {
-      "title": "Bring Her Back",
-      "originalTitle": "Bring Her Back",
+      "title": "Thunderbolts*",
+      "originalTitle": "Thunderbolts*",
       "year": 2025,
       "type": "movie",
       "score": 94,
-      "rtScore": "89%",
-      "scScore": "7.0/10",
-      "platform": "Canal+",
+      "rtScore": "88%",
+      "scScore": "6.0/10",
+      "platform": "Disney+",
       "actors": [
-        "Sally Hawkins",
-        "Billy Barratt",
-        "Sora Wong"
+        "Florence Pugh",
+        "Sebastian Stan",
+        "David Harbour"
       ],
-      "synopsis": "Deux orphelins sont recueillis par une mère d'accueil obsédée par un rituel pour ramener sa fille morte. Diffusion Canal+ ce 14 décembre.",
+      "synopsis": "Une équipe d'anti-héros cabossés est manipulée par Valentina Allegra de Fontaine et doit affronter une menace qui les renvoie à leurs traumatismes. Le Marvel le plus mélancolique.",
       "matchPoints": [
-        "Deuil qui tourne au rituel surnaturel, comme The Leftovers poussé vers l'horreur",
-        "Sally Hawkins immense, angoisse permanente et belles images, tes critères de tête"
+        "Florence Pugh, ton idole, en tête d'affiche",
+        "Dépression, deuil et honte au cœur d'un film de pouvoirs, comme Sense8 et WandaVision"
       ],
-      "reason": "Diffusé aujourd'hui sur Canal+ : le deuil en horreur rituelle, porté par une Sally Hawkins terrifiante."
+      "reason": "Florence Pugh porte le Marvel du vide intérieur : pouvoirs, traumatismes et vraie émotion."
     },
     {
-      "title": "Hamnet",
-      "originalTitle": "Hamnet",
+      "title": "The Devil's Hour",
+      "originalTitle": "The Devil's Hour",
+      "year": 2022,
+      "type": "tv",
+      "score": 94,
+      "rtScore": "95%",
+      "scScore": "7.1/10",
+      "platform": "Prime Video",
+      "actors": [
+        "Jessica Raine",
+        "Peter Capaldi",
+        "Nikesh Patel"
+      ],
+      "synopsis": "Lucy se réveille chaque nuit à 3h33 avec des visions de vies qu'elle n'a pas vécues. Elle s'allie à Gideon Shepherd pour traquer un tueur à travers plusieurs existences.",
+      "matchPoints": [
+        "Vies antérieures et destin : le puzzle émotionnel de Dark et The Leftovers",
+        "Saison 3 finale sortie le 4 décembre 2026 : intégrale complète de 16 épisodes à enchaîner"
+      ],
+      "reason": "La série vient de se conclure : surnaturel psychologique et vies antérieures, intégrale regardable d'un trait."
+    },
+    {
+      "title": "Ça : Bienvenue à Derry",
+      "originalTitle": "It: Welcome to Derry",
       "year": 2025,
-      "type": "movie",
+      "type": "tv",
       "score": 93,
-      "rtScore": "86%",
-      "scScore": "7.0/10",
-      "platform": "Canal+",
+      "rtScore": "80%",
+      "scScore": "6.6/10",
+      "platform": "Max (HBO)",
       "actors": [
-        "Jessie Buckley",
-        "Paul Mescal",
-        "Emily Watson"
+        "Bill Skarsgård",
+        "Chris Chalk",
+        "Taylour Paige"
       ],
-      "synopsis": "Agnes et William Shakespeare perdent leur fils Hamnet ; de ce deuil naîtra Hamlet. Drame d'époque de Chloé Zhao, Jessie Buckley oscarisée.",
+      "synopsis": "En 1962, une génération d'enfants de Derry affronte disparitions et phénomènes liés à Grippe-Sou. Les origines du mal qui hante la ville par cycles.",
       "matchPoints": [
-        "Deuil et ce qu'on en fait après, ton thème central, traité sans pathos facile",
-        "Jeu d'acteur au sommet et images magnifiques, tes deux critères dominants"
+        "Préquelle directe de Ça, que tu as noté 9/10",
+        "Enfance, trauma et ville maudite : la mythologie Stephen King dans ses belles images d'angoisse"
       ],
-      "reason": "Le grand film de deuil de l'année : Buckley et Mescal déchirants, la naissance d'Hamlet comme cicatrice."
+      "reason": "Le retour à Derry avant le film que tu adores : Grippe-Sou, enfance et trauma, sur Max."
     },
     {
-      "title": "Sinners",
-      "originalTitle": "Sinners",
+      "title": "Pose",
+      "originalTitle": "Pose",
+      "year": 2018,
+      "type": "tv",
+      "score": 93,
+      "rtScore": "98%",
+      "scScore": "7.9/10",
+      "platform": "Disney+",
+      "actors": [
+        "Mj Rodriguez",
+        "Billy Porter",
+        "Dominique Jackson"
+      ],
+      "synopsis": "Dans le New York des années 80-90, Blanca fonde une « House » pour jeunes queer et trans rejetés. Balls, mode, amour, sida et famille choisie.",
+      "matchPoints": [
+        "Identité, corps, musique et beauté formelle : tout ton spectre, comme Euphoria et Sense8",
+        "Deuil lié au sida et famille choisie, l'émotion de This Is Us"
+      ],
+      "reason": "Pépite remontée : meilleure note SensCritique du lot (7,9), famille choisie, musique et deuil."
+    },
+    {
+      "title": "Le Conte de la princesse Kaguya",
+      "originalTitle": "Kaguyahime no Monogatari",
+      "year": 2013,
+      "type": "anime",
+      "score": 92,
+      "rtScore": "100%",
+      "scScore": "7.9/10",
+      "platform": "Netflix",
+      "actors": [
+        "Aki Asakura",
+        "Takeo Chii",
+        "Nobuko Miyamoto"
+      ],
+      "synopsis": "Une fillette minuscule trouvée dans un bambou grandit en princesse convoitée, prisonnière des codes de la cour. Conte millénaire en aquarelle, jusqu'au départ qui déchire tout.",
+      "matchPoints": [
+        "Perte et séparation comme moteur final, comme Frieren : le temps qui passe et ceux qu'on laisse",
+        "Belles images, émotion et musique de Joe Hisaishi, le mariage qui fait d'Arcane une pépite pour toi"
+      ],
+      "reason": "RT 100%, SensCritique 7,9 : le conte Ghibli de la perte, en aquarelle animée."
+    },
+    {
+      "title": "Rental Family – Dans la vie des autres",
+      "originalTitle": "Rental Family",
       "year": 2025,
       "type": "movie",
       "score": 92,
-      "rtScore": "97%",
-      "scScore": "6.6/10",
-      "platform": "Max (HBO)",
+      "rtScore": "88%",
+      "scScore": "7.1/10",
+      "platform": "Disney+",
       "actors": [
-        "Michael B. Jordan",
-        "Hailee Steinfeld",
-        "Delroy Lindo"
+        "Brendan Fraser",
+        "Takehiro Hira",
+        "Mari Yamamoto"
       ],
-      "synopsis": "Deux jumeaux ouvrent un juke-joint dans le Mississippi des années 1930 ; la musique attire des vampires. Ryan Coogler mélange blues, mythe et horreur.",
+      "synopsis": "À Tokyo, un acteur américain solitaire est embauché pour jouer le proche de substitution d'inconnus. Les liens fabriqués deviennent peu à peu vrais.",
       "matchPoints": [
-        "Surnaturel + musique comme moteur, le mariage d'Arcane et de Moulin Rouge !",
-        "Belles images, bande-son omniprésente et Michael B. Jordan en double rôle"
+        "Drame tendre et bien écrit, personnages attachants comme This Is Us",
+        "Solitude et mélancolie au Japon, sans jamais tomber dans le gnangnan"
       ],
-      "reason": "Vampires, blues et mythe : le film-événement de Coogler, arrivé sur Max, taillé pour tes obsessions."
+      "reason": "Arrivé sur Disney+ en novembre : la plus belle note SensCritique des films du lot."
     },
     {
-      "title": "Marty Supreme",
-      "originalTitle": "Marty Supreme",
-      "year": 2025,
-      "type": "movie",
+      "title": "Your Name",
+      "originalTitle": "Kimi no na wa.",
+      "year": 2016,
+      "type": "anime",
       "score": 91,
-      "rtScore": "93%",
-      "scScore": "6.9/10",
-      "platform": "Canal+",
+      "rtScore": "98%",
+      "scScore": "7.6/10",
+      "platform": "Disney+",
       "actors": [
-        "Timothée Chalamet",
-        "Gwyneth Paltrow",
-        "Odessa A'zion"
+        "Ryunosuke Kamiki",
+        "Mone Kamishiraishi"
       ],
-      "synopsis": "New York, années 1950 : Marty, champion de tennis de table fauché et mégalomane, court après la gloire et l'argent. Josh Safdie filme l'obsession à toute vitesse.",
+      "synopsis": "Mitsuha, lycéenne d'un village de montagne, et Taki, lycéen de Tokyo, échangent leurs corps en rêve. Quand les échanges cessent, Taki découvre que le village a été détruit trois ans plus tôt.",
       "matchPoints": [
-        "Timothée Chalamet, ta valeur sûre, dans son rôle le plus électrique",
-        "Rythme haletant, personnage attachant malgré tout, direction artistique d'époque"
+        "Surnaturel et perte : romance pointue portée par un twist temporel et un deuil à réparer",
+        "Makoto Shinkai, comme Suzume du lot d'hier : images photoréalistes et musique de RADWIMPS"
       ],
-      "reason": "Chalamet en tornade : le portrait d'obsédé le plus nerveux de l'année, sur Canal+."
+      "reason": "Le Shinkai de référence : corps échangés, village perdu, images et musique somptueuses."
     },
     {
-      "title": "Flow, le chat qui n'avait plus peur de l'eau",
-      "originalTitle": "Flow",
-      "year": 2024,
-      "type": "movie",
+      "title": "Cyberpunk: Edgerunners",
+      "originalTitle": "Saibāpanku Ejjirannāzu",
+      "year": 2022,
+      "type": "anime",
       "score": 91,
-      "rtScore": "97%",
-      "scScore": "7.3/10",
-      "platform": "Arte.tv",
-      "actors": [
-        "Sans dialogue"
-      ],
-      "synopsis": "Après une grande inondation, un chat solitaire embarque avec un capybara, un lémurien et un oiseau sur un bateau à la dérive. Sans un mot, Oscar de l'animation.",
-      "matchPoints": [
-        "Animaux et nature, ton amour déclaré, en images d'une beauté rare",
-        "Émotion pure sans dialogues, comme Le Robot sauvage que tu as noté 9"
-      ],
-      "reason": "Sur Arte.tv jusqu'en janvier : un chat, une arche, zéro dialogue et une émotion immense."
-    },
-    {
-      "title": "Mémoires d'un escargot",
-      "originalTitle": "Memoir of a Snail",
-      "year": 2024,
-      "type": "movie",
-      "score": 90,
-      "rtScore": "95%",
+      "rtScore": "100%",
       "scScore": "7.5/10",
-      "platform": "Max (HBO)",
-      "actors": [
-        "Sarah Snook",
-        "Kodi Smit-McPhee",
-        "Jacki Weaver"
-      ],
-      "synopsis": "Grace, collectionneuse d'escargots marquée par les deuils, raconte sa vie en stop-motion adulte. Adam Elliot signe un film drôle et déchirant sur la solitude.",
-      "matchPoints": [
-        "Deuil, solitude et reconstruction, racontés avec une écriture d'orfèvre",
-        "Animation douce et très belle, personnages profondément attachants"
-      ],
-      "reason": "Stop-motion adulte sur Max : on rit, on pleure, et Grace reste longtemps en tête."
-    },
-    {
-      "title": "Frankenstein",
-      "originalTitle": "Frankenstein",
-      "year": 2025,
-      "type": "movie",
-      "score": 89,
-      "rtScore": "85%",
-      "scScore": "6.6/10",
       "platform": "Netflix",
       "actors": [
-        "Oscar Isaac",
-        "Jacob Elordi",
-        "Mia Goth"
+        "KENN",
+        "Aoi Yūki"
       ],
-      "synopsis": "Guillermo del Toro adapte Mary Shelley : Victor crée sa créature, puis l'abandonne. Gothique somptueux sur le père, le fils et le deuil.",
+      "synopsis": "David, gamin pauvre de Night City, perd tout puis se fait implanter pour devenir mercenaire. Sa course avec Lucy vers la Lune est une histoire d'amour et d'autodestruction.",
       "matchPoints": [
-        "Mythologie et créature surnaturelle, direction artistique délirante de beauté",
-        "Jacob Elordi en monstre bouleversant, émotion avant l'horreur"
+        "Le plus proche d'Arcane : claque visuelle, musique, personnages attachants et fin qui fait pleurer",
+        "Deuil et perte au cœur, et une saison 2 anthologique sortie en octobre 2026 après la première"
       ],
-      "reason": "Del Toro en pleine forme gothique sur Netflix : beau à pleurer, triste comme tu aimes."
+      "reason": "Si Arcane est ta pépite, Edgerunners est son cousin : 10 épisodes, une soirée, la larme à la fin."
     },
     {
-      "title": "Dark",
-      "originalTitle": "Dark",
-      "year": 2017,
-      "type": "tv",
-      "score": 89,
-      "rtScore": "95%",
-      "scScore": "7.6/10",
-      "platform": "Netflix",
-      "actors": [
-        "Louis Hofmann",
-        "Lisa Vicari",
-        "Karoline Eichhorn"
-      ],
-      "synopsis": "À Winden, des enfants disparaissent et quatre familles se retrouvent liées par une boucle temporelle sur plusieurs générations. La grande série allemande de Netflix.",
-      "matchPoints": [
-        "Univers riche et construction narrative vertigineuse, lignée de Sense8 et The OA",
-        "Deuil, secrets de famille et angoisse permanente, écriture au cordeau"
-      ],
-      "reason": "La pépite temporelle que tu n'as pas encore notée : trois saisons parfaites, zéro remplissage."
-    },
-    {
-      "title": "Mare of Easttown",
-      "originalTitle": "Mare of Easttown",
-      "year": 2021,
-      "type": "tv",
-      "score": 88,
-      "rtScore": "95%",
-      "scScore": "7.6/10",
-      "platform": "Max (HBO)",
-      "actors": [
-        "Kate Winslet",
-        "Guy Pearce",
-        "Julianne Nicholson"
-      ],
-      "synopsis": "Dans une petite ville de Pennsylvanie, la détective Mare, en deuil de son fils, enquête sur le meurtre d'une jeune mère. Kate Winslet au sommet.",
-      "matchPoints": [
-        "Deuil et famille cabossée, émotion contenue comme This Is Us",
-        "Jeu d'acteur immense, ton critère n°1, et écriture sans un temps mort"
-      ],
-      "reason": "Kate Winslet en deuil et en enquête : la mini-série HBO que tout le monde cite, enfin pour toi."
-    },
-    {
-      "title": "Sharp Objects",
-      "originalTitle": "Sharp Objects",
-      "year": 2018,
-      "type": "tv",
-      "score": 88,
-      "rtScore": "92%",
-      "scScore": "7.6/10",
-      "platform": "Max (HBO)",
-      "actors": [
-        "Amy Adams",
-        "Patricia Clarkson",
-        "Eliza Scanlen"
-      ],
-      "synopsis": "Une journaliste alcoolique retourne dans sa ville natale du Missouri enquêter sur des meurtres de jeunes filles et affronter sa mère toxique. D'après Gillian Flynn.",
-      "matchPoints": [
-        "Psychologie fine et tension permanente, atmosphère moite et belles images",
-        "Amy Adams et Patricia Clarkson, duo d'actrices de très haut niveau"
-      ],
-      "reason": "Huit épisodes d'angoisse feutrée sur Max : la mère, la fille et les secrets qui suintent."
-    },
-    {
-      "title": "Une bataille après l'autre",
-      "originalTitle": "One Battle After Another",
-      "year": 2025,
-      "type": "movie",
-      "score": 87,
-      "rtScore": "94%",
-      "scScore": "7.4/10",
-      "platform": "Canal+",
-      "actors": [
-        "Leonardo DiCaprio",
-        "Chase Infiniti",
-        "Sean Penn"
-      ],
-      "synopsis": "Un ex-révolutionnaire paranoïaque doit sauver sa fille quand son passé ressurgit. Paul Thomas Anderson filme l'Amérique en course-poursuite haletante.",
-      "matchPoints": [
-        "Écriture et mise en scène de très haut niveau, consensus presse/public rare",
-        "Relation père-fille au cœur, émotion sous l'action, DiCaprio immense"
-      ],
-      "reason": "Le consensus de l'année sur Canal+ : Anderson, DiCaprio et une fille à sauver, sans respirer."
-    },
-    {
-      "title": "Anatomie d'une chute",
-      "originalTitle": "Anatomie d'une chute",
-      "year": 2023,
-      "type": "movie",
-      "score": 87,
-      "rtScore": "96%",
-      "scScore": "7.7/10",
-      "platform": "Netflix",
-      "actors": [
-        "Sandra Hüller",
-        "Swann Arlaud",
-        "Milo Machado-Graner"
-      ],
-      "synopsis": "Un homme est retrouvé mort au pied de son chalet ; sa femme, écrivaine, est jugée. Justine Triet dissèque un couple autant qu'un crime. Palme d'or, arrivée sur Netflix en septembre.",
-      "matchPoints": [
-        "Qualité d'écriture et dialogues, tes critères dominants, au plus haut niveau",
-        "Psychologie fine du couple et du deuil, Sandra Hüller magnétique"
-      ],
-      "reason": "La Palme d'or enfin sur Netflix France : un procès qui devient l'autopsie d'un mariage."
-    },
-    {
-      "title": "Weapons",
-      "originalTitle": "Weapons",
-      "year": 2025,
-      "type": "movie",
-      "score": 86,
-      "rtScore": "93%",
-      "scScore": "6.8/10",
-      "platform": "Canal+",
-      "actors": [
-        "Julia Garner",
-        "Josh Brolin",
-        "Amy Madigan"
-      ],
-      "synopsis": "Une nuit, 17 enfants d'une même classe sortent de chez eux à 2h17 et disparaissent. Zach Cregger construit l'horreur en chapitres croisés.",
-      "matchPoints": [
-        "Angoisse haletante et mystère surnaturel, structure narrative audacieuse",
-        "Belles images nocturnes et tension permanente, comme tes horreurs préférées"
-      ],
-      "reason": "Le film d'horreur phénomène sur Canal+ : 17 enfants disparus, une ville qui se fissure."
-    },
-    {
-      "title": "Alice",
-      "originalTitle": "Alice",
+      "title": "The Boroughs : Retraite rebelle",
+      "originalTitle": "The Boroughs",
       "year": 2026,
       "type": "tv",
-      "score": 86,
-      "rtScore": "non vérifié",
-      "scScore": "non vérifié",
-      "platform": "Max (HBO)",
-      "actors": [
-        "Bérénice Bejo",
-        "Thibaut Evrard",
-        "Oscar Lesage"
-      ],
-      "synopsis": "Biopic d'Alice Guy-Blaché, première réalisatrice de fiction, de Gaumont à son studio aux États-Unis. Six épisodes arrivés les 4 et 11 décembre sur HBO Max.",
-      "matchPoints": [
-        "Femme pionnière broyée puis reconnue, grande saga d'époque et d'ambition",
-        "Bérénice Bejo en tête d'affiche, direction artistique Belle Époque soignée"
-      ],
-      "reason": "Nouveauté Max : Alice Guy, la pionnière du cinéma qu'on avait effacée, enfin racontée."
-    },
-    {
-      "title": "Agatha All Along",
-      "originalTitle": "Agatha All Along",
-      "year": 2024,
-      "type": "tv",
-      "score": 85,
-      "rtScore": "84%",
-      "scScore": "6.2/10",
-      "platform": "Disney+",
-      "actors": [
-        "Kathryn Hahn",
-        "Joe Locke",
-        "Aubrey Plaza"
-      ],
-      "synopsis": "Privée de pouvoirs, Agatha forme un coven et emprunte la Route des Sorcières pour les retrouver. Marvel version sorcières, chansons et deuil.",
-      "matchPoints": [
-        "Sorcières et magie, ton thème chéri, avec un personnage gay central (Joe Locke)",
-        "Musique, humour fin et émotion de deuil sous le vernis Marvel"
-      ],
-      "reason": "Des sorcières, des chansons, un coven : le Marvel le plus fait pour toi, sur Disney+."
-    },
-    {
-      "title": "WandaVision",
-      "originalTitle": "WandaVision",
-      "year": 2021,
-      "type": "tv",
-      "score": 85,
-      "rtScore": "92%",
-      "scScore": "6.8/10",
-      "platform": "Disney+",
-      "actors": [
-        "Elizabeth Olsen",
-        "Paul Bettany",
-        "Kathryn Hahn"
-      ],
-      "synopsis": "Wanda et Vision vivent une sitcom de banlieue idyllique qui se fissure peu à peu. Derrière le pastiche télé, un deuil immense.",
-      "matchPoints": [
-        "Deuil et pouvoir surnaturel, ton mariage de thèmes, traité en série d'auteur",
-        "Elizabeth Olsen bouleversante, direction artistique qui traverse les décennies télé"
-      ],
-      "reason": "Avant Agatha, le deuil de Wanda en sitcom : neuf épisodes qui serrent le cœur."
-    },
-    {
-      "title": "Russian Doll",
-      "originalTitle": "Russian Doll",
-      "year": 2019,
-      "type": "tv",
-      "score": 84,
-      "rtScore": "97%",
-      "scScore": "6.8/10",
-      "platform": "Netflix",
-      "actors": [
-        "Natasha Lyonne",
-        "Charlie Barnett",
-        "Greta Lee"
-      ],
-      "synopsis": "Nadia meurt et revit en boucle la nuit de ses 36 ans à New York, jusqu'à croiser Alan, piégé comme elle. Natasha Lyonne co-crée et incarne.",
-      "matchPoints": [
-        "Boucle temporelle et psychologie fine, humour fin jamais potache",
-        "Personnages attachants et écriture brillante, deuil et trauma en filigrane"
-      ],
-      "reason": "La boucle temporelle la plus drôle et triste de Netflix, portée par Natasha Lyonne."
-    },
-    {
-      "title": "Beef",
-      "originalTitle": "Beef",
-      "year": 2023,
-      "type": "tv",
-      "score": 84,
-      "rtScore": "98%",
-      "scScore": "7.2/10",
-      "platform": "Netflix",
-      "actors": [
-        "Steven Yeun",
-        "Ali Wong",
-        "Joseph Lee"
-      ],
-      "synopsis": "Une rage au volant sur un parking dégénère en vendetta obsessionnelle entre deux inconnus frustrés. La saison 2 est arrivée en 2026.",
-      "matchPoints": [
-        "Écriture ciselée et personnages profonds, tension qui monte sans relâche",
-        "Steven Yeun et Ali Wong, duo d'acteurs en état de grâce"
-      ],
-      "reason": "Deux inconnus, une vendetta, une écriture au scalpel : la série Netflix primée partout."
-    },
-    {
-      "title": "KPop Demon Hunters",
-      "originalTitle": "KPop Demon Hunters",
-      "year": 2025,
-      "type": "movie",
-      "score": 83,
-      "rtScore": "92%",
-      "scScore": "6.5/10",
-      "platform": "Netflix",
-      "actors": [
-        "Arden Cho",
-        "May Hong",
-        "Ji-young Yoo"
-      ],
-      "synopsis": "Un trio de chanteuses K-pop chasse les démons entre deux concerts pour protéger le monde. Phénomène musical mondial de Netflix.",
-      "matchPoints": [
-        "Musique et beauté formelle, animation pop et colorée comme Arcane",
-        "Mythologie coréenne, identité et personnages attachants, bande-son addictive"
-      ],
-      "reason": "Le phénomène musical de Netflix : des idoles, des démons et des chansons qui restent en tête."
-    },
-    {
-      "title": "Unorthodox",
-      "originalTitle": "Unorthodox",
-      "year": 2020,
-      "type": "tv",
-      "score": 83,
+      "score": 90,
       "rtScore": "96%",
-      "scScore": "7.4/10",
-      "platform": "Netflix",
-      "actors": [
-        "Shira Haas",
-        "Amit Rahav",
-        "Jeff Wilbusch"
-      ],
-      "synopsis": "Esty, 19 ans, fuit son mariage arrangé et sa communauté hassidique de Brooklyn pour Berlin et la musique. Mini-série en quatre épisodes.",
-      "matchPoints": [
-        "Femme qui s'émancipe d'un carcan, comme June dans The Handmaid's Tale",
-        "Shira Haas immense, émotion et musique comme libération"
-      ],
-      "reason": "Quatre épisodes, une fuite, une renaissance : la mini-série Netflix qui a ému tout le monde."
-    },
-    {
-      "title": "Good Omens",
-      "originalTitle": "Good Omens",
-      "year": 2019,
-      "type": "tv",
-      "score": 82,
-      "rtScore": "85%",
-      "scScore": "7.1/10",
-      "platform": "Prime Video",
-      "actors": [
-        "Michael Sheen",
-        "David Tennant",
-        "Jon Hamm"
-      ],
-      "synopsis": "Un ange et un démon, amis depuis des millénaires, tentent d'empêcher l'Apocalypse. Neil Gaiman et Terry Pratchett adaptés avec tendresse.",
-      "matchPoints": [
-        "Mythologie, anges et démons, univers riche et humour fin",
-        "Alchimie Sheen/Tennant, personnages attachants et direction artistique soignée"
-      ],
-      "reason": "Un ange, un démon, la fin du monde : le conte mythologique le plus tendre de Prime Video."
-    },
-    {
-      "title": "Andor",
-      "originalTitle": "Andor",
-      "year": 2022,
-      "type": "tv",
-      "score": 82,
-      "rtScore": "96%",
-      "scScore": "7.6/10",
-      "platform": "Disney+",
-      "actors": [
-        "Diego Luna",
-        "Stellan Skarsgård",
-        "Genevieve O'Reilly"
-      ],
-      "synopsis": "Cinq ans avant Rogue One, Cassian Andor passe de voleur à rebelle contre l'Empire. La série Star Wars la plus écrite, deux saisons closes.",
-      "matchPoints": [
-        "Écriture et personnages profonds, univers riche sans fan-service facile",
-        "Belles images, tension permanente et jeu d'acteur de haut niveau"
-      ],
-      "reason": "La série Star Wars des gens qui aiment l'écriture : deux saisons, un arc parfait, sur Disney+."
-    },
-    {
-      "title": "Dead Boy Detectives",
-      "originalTitle": "Dead Boy Detectives",
-      "year": 2024,
-      "type": "tv",
-      "score": 81,
-      "rtScore": "92%",
-      "scScore": "6.5/10",
-      "platform": "Netflix",
-      "actors": [
-        "George Rexstrew",
-        "Jayden Revri",
-        "Kassius Nelson"
-      ],
-      "synopsis": "Deux ados fantômes refusent l'au-delà et enquêtent sur des crimes surnaturels avec une médium. Dans l'univers de Sandman, que tu aimes.",
-      "matchPoints": [
-        "Surnaturel, fantômes et identité, lignée directe de Sandman et Kaos",
-        "Personnages attachants, humour fin et belles images gothiques"
-      ],
-      "reason": "Des ados fantômes détectives dans l'univers Sandman : charmant, surnaturel, très toi."
-    },
-    {
-      "title": "Tales from the Loop",
-      "originalTitle": "Tales from the Loop",
-      "year": 2020,
-      "type": "tv",
-      "score": 81,
-      "rtScore": "87%",
-      "scScore": "7.1/10",
-      "platform": "Prime Video",
-      "actors": [
-        "Rebecca Hall",
-        "Paul Schneider",
-        "Jonathan Pryce"
-      ],
-      "synopsis": "Dans une ville rétrofuturiste construite sur un accélérateur de particules, l'impossible devient quotidien. D'après les peintures de Simon Stålenhag.",
-      "matchPoints": [
-        "Belles images contemplatives et surnaturel doux, émotion feutrée",
-        "Deuil, temps et famille, écriture poétique épisode par épisode"
-      ],
-      "reason": "La SF la plus belle et mélancolique de Prime Video : chaque épisode est un tableau."
-    },
-    {
-      "title": "Mars Express",
-      "originalTitle": "Mars Express",
-      "year": 2023,
-      "type": "movie",
-      "score": 81,
-      "rtScore": "100%",
-      "scScore": "7.4/10",
-      "platform": "Netflix",
-      "actors": [
-        "Léa Drucker",
-        "Daniel Njo Lobé",
-        "Mathieu Amalric"
-      ],
-      "synopsis": "Sur Mars, une détective et son androïde enquêtent sur la disparition d'une étudiante en robotique. Animation française arrivée sur Netflix le 22 novembre.",
-      "matchPoints": [
-        "Univers riche et belles images, SF d'auteur française acclamée",
-        "Écriture de polar, psychologie fine et direction artistique somptueuse"
-      ],
-      "reason": "Arrivé fin novembre sur Netflix : le polar SF animé français que la critique adore."
-    },
-    {
-      "title": "J'ai perdu mon corps",
-      "originalTitle": "J'ai perdu mon corps",
-      "year": 2019,
-      "type": "movie",
-      "score": 80,
-      "rtScore": "97%",
-      "scScore": "7.4/10",
-      "platform": "Netflix",
-      "actors": [
-        "Hakim Faris",
-        "Victoire Du Bois",
-        "Patrick d'Assumçao"
-      ],
-      "synopsis": "Une main coupée traverse Paris pour retrouver son corps, pendant que Naoufel, livreur orphelin, tombe amoureux. Animation française nommée aux Oscars.",
-      "matchPoints": [
-        "Deuil et corps, poésie et belles images, émotion sans pathos",
-        "Écriture originale, bande-son marquante, personnages attachants"
-      ],
-      "reason": "La main qui cherche son corps : le film d'animation français le plus poétique de Netflix."
-    },
-    {
-      "title": "Mickey 17",
-      "originalTitle": "Mickey 17",
-      "year": 2025,
-      "type": "movie",
-      "score": 79,
-      "rtScore": "77%",
-      "scScore": "6.3/10",
-      "platform": "Max (HBO)",
-      "actors": [
-        "Robert Pattinson",
-        "Naomi Ackie",
-        "Mark Ruffalo"
-      ],
-      "synopsis": "Mickey est un « remplaçable » envoyé coloniser une planète gelée : à chaque mort, on le réimprime. Bong Joon-ho signe une SF satirique et tendre.",
-      "matchPoints": [
-        "Univers riche et survie, humour fin et personnages attachants",
-        "Robert Pattinson en double rôle, direction artistique soignée"
-      ],
-      "reason": "Bong Joon-ho sur Max : mourir, être réimprimé, et tomber amoureux quand même."
-    },
-    {
-      "title": "Wake Up Dead Man",
-      "originalTitle": "Wake Up Dead Man: A Knives Out Mystery",
-      "year": 2025,
-      "type": "movie",
-      "score": 79,
-      "rtScore": "92%",
       "scScore": "6.4/10",
       "platform": "Netflix",
       "actors": [
-        "Daniel Craig",
-        "Josh O'Connor",
-        "Josh Brolin"
+        "Alfred Molina",
+        "Geena Davis",
+        "Alfre Woodard"
       ],
-      "synopsis": "Benoit Blanc enquête sur un meurtre impossible dans une paroisse rurale, entre foi et secrets. L'opus le plus sombre de Rian Johnson.",
+      "synopsis": "Sam, veuf récent, emménage dans une résidence pour retraités du Nouveau-Mexique. Une menace surnaturelle y vole littéralement le temps restant aux habitants.",
       "matchPoints": [
-        "Écriture de polar au cordeau, casting cinq étoiles, ton critère dominant",
-        "Josh O'Connor en prêtre tourmenté, psychologie fine et tension permanente"
+        "Deuil, vieillissement et peur de manquer de temps : le cœur de tes goûts, comme The Leftovers",
+        "Produit par les frères Duffer, les créateurs de Stranger Things que tu as noté"
       ],
-      "reason": "Le nouveau À couteaux tirés sur Netflix : plus sombre, plus beau, casting royal."
+      "reason": "Veuvage et surnaturel chez les Duffer ; annulée après une saison, mais arc émotionnel quasi complet."
     },
     {
-      "title": "Le Testament d'Ann Lee",
-      "originalTitle": "The Testament of Ann Lee",
+      "title": "Half Man",
+      "originalTitle": "Half Man",
+      "year": 2026,
+      "type": "tv",
+      "score": 90,
+      "rtScore": "80%",
+      "scScore": "7.3/10",
+      "platform": "Max (HBO)",
+      "actors": [
+        "Richard Gadd",
+        "Jamie Bell"
+      ],
+      "synopsis": "Niall et Ruben, élevés comme des frères, se retrouvent trente ans plus tard au mariage de Niall. Un acte de violence rouvre leur passé et une relation destructrice.",
+      "matchPoints": [
+        "Richard Gadd après Mon petit renne, déjà noté chez toi : même écriture sur la violence et la honte",
+        "Masculinité, trauma et identité, drame sombre porté par deux acteurs au sommet"
+      ],
+      "reason": "Le nouveau Richard Gadd sur Max : SensCritique 7,3, découverte d'auteur assumée."
+    },
+    {
+      "title": "28 ans plus tard",
+      "originalTitle": "28 Years Later",
       "year": 2025,
       "type": "movie",
-      "score": 78,
+      "score": 89,
+      "rtScore": "88%",
+      "scScore": "6.1/10",
+      "platform": "Canal+",
+      "actors": [
+        "Alfie Williams",
+        "Jodie Comer",
+        "Ralph Fiennes"
+      ],
+      "synopsis": "Un garçon quitte son île sanctuaire avec sa mère malade pour traverser une Angleterre infectée. Danny Boyle ralentit pour le deuil et la tendresse au milieu de l'apocalypse.",
+      "matchPoints": [
+        "Deuil mère-fils au cœur d'une fin du monde, comme The Last of Us et The Leftovers",
+        "Images expérimentales et univers riche, survie sans gore gratuit"
+      ],
+      "reason": "Boyle filme l'apocalypse comme un deuil : tendre, étrange, très beau. Public plus divisé que la presse."
+    },
+    {
+      "title": "Conclave",
+      "originalTitle": "Conclave",
+      "year": 2024,
+      "type": "movie",
+      "score": 89,
+      "rtScore": "93%",
+      "scScore": "6.8/10",
+      "platform": "Netflix",
+      "actors": [
+        "Ralph Fiennes",
+        "Stanley Tucci",
+        "Isabella Rossellini"
+      ],
+      "synopsis": "Après la mort du pape, le cardinal Lawrence organise l'élection et déterre les secrets des favoris. Thriller feutré dans les décors somptueux du Vatican.",
+      "matchPoints": [
+        "Écriture et jeu d'acteur au sommet, tension sans action comme Succession et Sharp Objects",
+        "Foi, pouvoir et identité, tes thèmes, sans espionnage ni mafia"
+      ],
+      "reason": "Arrivé sur Netflix France en mars 2026 : le thriller d'écriture le plus élégant du lot."
+    },
+    {
+      "title": "Companion",
+      "originalTitle": "Companion",
+      "year": 2025,
+      "type": "movie",
+      "score": 88,
+      "rtScore": "93%",
+      "scScore": "6.1/10",
+      "platform": "Max (HBO)",
+      "actors": [
+        "Sophie Thatcher",
+        "Jack Quaid"
+      ],
+      "synopsis": "Iris découvre qu'elle est une androïde compagne dont son petit ami contrôle les paramètres, y compris l'agressivité. Thriller SF malin, retournements en cascade.",
+      "matchPoints": [
+        "Identité, corps et contrôle dans le couple, comme Euphoria et Sense8",
+        "Écriture ludique et jeu précis de Sophie Thatcher, loin de l'exécution faible que tu détestes"
+      ],
+      "reason": "RT 93% : le thriller d'identité et de contrôle le plus malin de 2025, sur Max."
+    },
+    {
+      "title": "Katla",
+      "originalTitle": "Katla",
+      "year": 2021,
+      "type": "tv",
+      "score": 88,
+      "rtScore": "100%",
+      "scScore": "6.3/10",
+      "platform": "Netflix",
+      "actors": [
+        "Guðrún Ýr Eyfjörð",
+        "Íris Tanja Flygenring",
+        "Ingvar Sigurðsson"
+      ],
+      "synopsis": "Un an après l'éruption du volcan Katla, des personnes couvertes de cendre réapparaissent près de Vík. Leur retour ravive deuils et secrets.",
+      "matchPoints": [
+        "Le deuil comme moteur surnaturel : des revenants impossibles à laisser partir, Dark croisé The Leftovers",
+        "Paysages islandais magnifiques et angoisse lente, histoire fermée en une saison"
+      ],
+      "reason": "Pépite islandaise remontée : revenants, cendre et deuil, RT 100%."
+    },
+    {
+      "title": "La Chute de la maison Usher",
+      "originalTitle": "The Fall of the House of Usher",
+      "year": 2023,
+      "type": "tv",
+      "score": 87,
+      "rtScore": "91%",
+      "scScore": "6.8/10",
+      "platform": "Netflix",
+      "actors": [
+        "Bruce Greenwood",
+        "Mary McDonnell",
+        "Carla Gugino"
+      ],
+      "synopsis": "Les héritiers d'une dynastie pharmaceutique meurent un à un. Leur patriarche confesse le pacte qui a scellé le destin familial.",
+      "matchPoints": [
+        "Mike Flanagan après Hill House : deuil, culpabilité, famille et pacte surnaturel",
+        "Morts mises en scène comme des tableaux d'Edgar Allan Poe, belles images d'angoisse"
+      ],
+      "reason": "Flanagan en mode Poe : plus satirique et gore que Hill House, mais quelle mise en scène."
+    },
+    {
+      "title": "Heretic",
+      "originalTitle": "Heretic",
+      "year": 2024,
+      "type": "movie",
+      "score": 87,
+      "rtScore": "89%",
+      "scScore": "6.2/10",
+      "platform": "Prime Video",
+      "actors": [
+        "Hugh Grant",
+        "Sophie Thatcher",
+        "Chloe East"
+      ],
+      "synopsis": "Deux missionnaires mormones entrent chez un homme charmant qui les enferme dans un jeu théologique mortel. Huis clos d'écriture, foi contre manipulation.",
+      "matchPoints": [
+        "Surnaturel, foi et psychologie fine comme Sermons de minuit et The Leftovers",
+        "Hugh Grant à contre-emploi, salué par la critique, et Sophie Thatcher comme dans Companion"
+      ],
+      "reason": "Huis clos de foi et de manipulation : l'écriture d'abord, exactement ton critère."
+    },
+    {
+      "title": "Le Garçon et le Héron",
+      "originalTitle": "Kimitachi wa Dô Ikiru ka",
+      "year": 2023,
+      "type": "anime",
+      "score": 86,
+      "rtScore": "96%",
+      "scScore": "6.9/10",
+      "platform": "Netflix",
+      "actors": [
+        "Soma Santoki",
+        "Masaki Suda",
+        "Florence Pugh"
+      ],
+      "synopsis": "Mahito, qui a perdu sa mère, suit un héron cendré dans une tour vers un monde de morts et d'oiseaux. Miyazaki y parle de deuil et de ce qu'on transmet.",
+      "matchPoints": [
+        "Deuil de la mère et mythologie : ton mariage de thèmes le plus fort, par l'auteur du Voyage de Chihiro",
+        "Florence Pugh, ton idole, double Kiriko dans la version anglaise"
+      ],
+      "reason": "Miyazaki sur le deuil, avec la voix de Florence Pugh en VO anglaise ; récit cryptique, public FR réservé."
+    },
+    {
+      "title": "Alien: Romulus",
+      "originalTitle": "Alien: Romulus",
+      "year": 2024,
+      "type": "movie",
+      "score": 86,
+      "rtScore": "80%",
+      "scScore": "6.3/10",
+      "platform": "Disney+",
+      "actors": [
+        "Cailee Spaeny",
+        "David Jonsson"
+      ],
+      "synopsis": "De jeunes colons pillent une station abandonnée pour fuir leur planète-prison et réveillent les xénomorphes. Terreur claustrophobique et visuels saisissants.",
+      "matchPoints": [
+        "Angoisse et belles images comme Évanouis et Midsommar",
+        "Survie et lien quasi familial entre Rain et l'androïde Andy, comme The Last of Us"
+      ],
+      "reason": "Le retour aux sources d'Alien sur Disney+ : tension pure, gore au service du suspense."
+    },
+    {
+      "title": "Lockwood & Co.",
+      "originalTitle": "Lockwood & Co.",
+      "year": 2023,
+      "type": "tv",
+      "score": 85,
+      "rtScore": "100%",
+      "scScore": "6.1/10",
+      "platform": "Netflix",
+      "actors": [
+        "Ruby Stokes",
+        "Cameron Chapman",
+        "Ali Hadji-Heshmati"
+      ],
+      "synopsis": "Dans un Londres alternatif infesté de fantômes, seuls les adolescents perçoivent les spectres. Lucy rejoint la petite agence Lockwood & Co.",
+      "matchPoints": [
+        "Fantômes, deuil et adolescents doués : entre Harry Potter et Dead Boy Detectives",
+        "Univers britannique riche et RT parfait à 100%"
+      ],
+      "reason": "RT 100% mais annulée après une saison : à savourer en sachant la suite inachevée."
+    },
+    {
+      "title": "Nickel Boys",
+      "originalTitle": "Nickel Boys",
+      "year": 2024,
+      "type": "movie",
+      "score": 85,
+      "rtScore": "92%",
+      "scScore": "6.2/10",
+      "platform": "Prime Video",
+      "actors": [
+        "Ethan Herisse",
+        "Brandon Wilson",
+        "Aunjanue Ellis"
+      ],
+      "synopsis": "Deux adolescents noirs dans une maison de correction ségrégationniste des années 60, filmés en caméra subjective. Drame historique d'une beauté formelle rare.",
+      "matchPoints": [
+        "Belles images au service de l'émotion, jamais gratuites, comme Moonlight que tu as noté",
+        "Amitié et perte, écriture saluée, nommé à l'Oscar du meilleur film"
+      ],
+      "reason": "Drame consensus exigeant sur Prime Video, à réserver à une soirée attentive."
+    },
+    {
+      "title": "Je veux juste en finir",
+      "originalTitle": "I'm Thinking of Ending Things",
+      "year": 2020,
+      "type": "movie",
+      "score": 84,
+      "rtScore": "82%",
+      "scScore": "6.2/10",
+      "platform": "Netflix",
+      "actors": [
+        "Jessie Buckley",
+        "Jesse Plemons",
+        "Toni Collette"
+      ],
+      "synopsis": "Une jeune femme accompagne son compagnon chez ses parents, dans une ferme isolée sous la neige. Le dîner vire au cauchemar : âges, souvenirs et identités glissent sans cesse.",
+      "matchPoints": [
+        "Toni Collette, ton idole, en mère inquiétante et bouleversante",
+        "Angoisse psychologique, vieillissement et deuil dans une mise en scène singulière"
+      ],
+      "reason": "Toni Collette chez Kaufman : le cauchemar de la mémoire et du temps qui passe."
+    },
+    {
+      "title": "Indociles",
+      "originalTitle": "Wayward",
+      "year": 2025,
+      "type": "tv",
+      "score": 84,
+      "rtScore": "79%",
+      "scScore": "5.9/10",
+      "platform": "Netflix",
+      "actors": [
+        "Mae Martin",
+        "Toni Collette",
+        "Sarah Gadon"
+      ],
+      "synopsis": "Deux adolescentes fuient Tall Pines Academy, institut pour jeunes « à problèmes » dirigé par Evelyn Wade. Un policier découvre les secrets de la ville.",
+      "matchPoints": [
+        "Toni Collette, ton idole, en gourou magnétique et terrifiante",
+        "Identité trans, contrôle des corps et trauma adolescent, comme Euphoria"
+      ],
+      "reason": "Proposée pour Toni Collette et le thème ; public très divisé et final critiqué, en toute honnêteté."
+    },
+    {
+      "title": "Expats",
+      "originalTitle": "Expats",
+      "year": 2024,
+      "type": "tv",
+      "score": 83,
       "rtScore": "85%",
+      "scScore": "6.2/10",
+      "platform": "Prime Video",
+      "actors": [
+        "Nicole Kidman",
+        "Sarayu Blue",
+        "Ji-young Yoo"
+      ],
+      "synopsis": "À Hong Kong, trois femmes expatriées voient leurs vies reliées par la disparition du jeune fils de Margaret. Culpabilité, classe, maternité, deuil impossible.",
+      "matchPoints": [
+        "Nicole Kidman, ta valeur sûre, dans le rôle central",
+        "Perte d'un enfant et culpabilité : ton marqueur n°1, réalisé par Lulu Wang"
+      ],
+      "reason": "Kidman face à la perte d'un enfant ; rythme lent et public divisé, mais thème central chez toi."
+    },
+    {
+      "title": "Barbare",
+      "originalTitle": "Barbarian",
+      "year": 2022,
+      "type": "movie",
+      "score": 83,
+      "rtScore": "92%",
+      "scScore": "6.5/10",
+      "platform": "Disney+",
+      "actors": [
+        "Georgina Campbell",
+        "Bill Skarsgård",
+        "Justin Long"
+      ],
+      "synopsis": "Une jeune femme arrive dans un Airbnb déjà occupé par un inconnu. La cave de la maison cache un sous-sol qui n'aurait jamais dû exister.",
+      "matchPoints": [
+        "Angoisse construite par ruptures de point de vue, jamais par le gore seul",
+        "Maison-labyrinthe et univers souterrain qui se déploie par couches, comme Hill House"
+      ],
+      "reason": "Le film d'horreur à structure surprise : Bill Skarsgård, de Derry à ce sous-sol."
+    },
+    {
+      "title": "La Proie d'une ombre",
+      "originalTitle": "The Night House",
+      "year": 2020,
+      "type": "movie",
+      "score": 82,
+      "rtScore": "88%",
+      "scScore": "non vérifié",
+      "platform": "Disney+",
+      "actors": [
+        "Rebecca Hall",
+        "Sarah Goldberg",
+        "Evan Jonigkeit"
+      ],
+      "synopsis": "Après le suicide de son mari, Beth découvre dans leur maison des plans et des secrets qu'elle ignorait. Quelque chose semble encore habiter les lieux.",
+      "matchPoints": [
+        "Deuil du conjoint, ton marqueur n°1, au cœur du récit",
+        "Maison hantée et surnaturel psychologique, belles images sombres comme Hill House"
+      ],
+      "reason": "Le deuil qui hante une maison : Rebecca Hall au sommet, sur Disney+."
+    },
+    {
+      "title": "Dragons",
+      "originalTitle": "How to Train Your Dragon",
+      "year": 2025,
+      "type": "movie",
+      "score": 82,
+      "rtScore": "77%",
+      "scScore": "6.4/10",
+      "platform": "Canal+",
+      "actors": [
+        "Mason Thames",
+        "Nico Parker",
+        "Gerard Butler"
+      ],
+      "synopsis": "Harold, fils du chef viking, se lie au dragon Krokmou au lieu de le tuer. Remake live-action fidèle, musique de John Powell et vol spectaculaire.",
+      "matchPoints": [
+        "Animaux et lien enfant-créature, comme Le Robot sauvage noté 9/10 et Avatar",
+        "Univers riche et conte initiatique type Harry Potter, beauté formelle"
+      ],
+      "reason": "Retrouvailles plus que découverte : remake fidèle, mais le lien Harold-Krokmou reste irrésistible."
+    },
+    {
+      "title": "The Green Knight",
+      "originalTitle": "The Green Knight",
+      "year": 2021,
+      "type": "movie",
+      "score": 81,
+      "rtScore": "89%",
+      "scScore": "6.7/10",
+      "platform": "Prime Video",
+      "actors": [
+        "Dev Patel",
+        "Alicia Vikander",
+        "Joel Edgerton"
+      ],
+      "synopsis": "Gauvain, neveu du roi Arthur, accepte le défi du Chevalier vert : un coup porté, un coup rendu un an plus tard. Il traverse un royaume de magie pour tenir parole.",
+      "matchPoints": [
+        "Mythologie arthurienne, magie et conte : univers riche comme Harry Potter",
+        "Beauté formelle contemplative, quête sur la mort et l'honneur"
+      ],
+      "reason": "Le conte arthurien en images somptueuses : lent, magique, hanté par la mort."
+    },
+    {
+      "title": "Elio",
+      "originalTitle": "Elio",
+      "year": 2025,
+      "type": "movie",
+      "score": 81,
+      "rtScore": "83%",
+      "scScore": "6.3/10",
+      "platform": "Disney+",
+      "actors": [
+        "Yonas Kibreab",
+        "Zoe Saldaña"
+      ],
+      "synopsis": "Un garçon solitaire obsédé par les aliens est téléporté dans une organisation galactique et pris pour l'ambassadeur de la Terre. Pixar doux sur le besoin d'appartenance.",
+      "matchPoints": [
+        "Animation douce et très belle comme Le Robot sauvage, Soul et Coco que tu as notés",
+        "Deuil des parents et enfant qui cherche sa place, comme This Is Us"
+      ],
+      "reason": "Le Pixar du deuil et des étoiles, arrivé sur Disney+ France en mars 2026."
+    },
+    {
+      "title": "La Forme de l'eau",
+      "originalTitle": "The Shape of Water",
+      "year": 2017,
+      "type": "movie",
+      "score": 80,
+      "rtScore": "92%",
+      "scScore": "6.8/10",
+      "platform": "Disney+",
+      "actors": [
+        "Sally Hawkins",
+        "Michael Shannon",
+        "Richard Jenkins"
+      ],
+      "synopsis": "Une femme de ménage muette tombe amoureuse d'une créature aquatique détenue dans un laboratoire secret. Elle prépare son évasion.",
+      "matchPoints": [
+        "Conte fantastique, créature, sensualité et solitude : ton versant sensuel et identité",
+        "Beauté formelle et musique de Guillermo del Toro, univers riche et tendre"
+      ],
+      "reason": "Pépite del Toro : conte sensuel et somptueux, RT 92%."
+    },
+    {
+      "title": "Annihilation",
+      "originalTitle": "Annihilation",
+      "year": 2018,
+      "type": "movie",
+      "score": 80,
+      "rtScore": "86%",
+      "scScore": "6.1/10",
+      "platform": "Disney+",
+      "actors": [
+        "Natalie Portman",
+        "Jennifer Jason Leigh",
+        "Oscar Isaac"
+      ],
+      "synopsis": "Une biologiste rejoint une expédition dans une zone côtière où la nature mute de façon inexplicable. Elle y cherche ce qui est arrivé à son mari disparu.",
+      "matchPoints": [
+        "Univers riche et surnaturel, belles images angoissantes : cerfs et plantes humaines",
+        "Deuil et dépression incarnés par la zone, écriture existentielle comme The Leftovers"
+      ],
+      "reason": "Arrivé sur Disney+ France le 1er décembre : la SF du deuil et de la mutation."
+    },
+    {
+      "title": "Shadow and Bone : La Saga Grisha",
+      "originalTitle": "Shadow and Bone",
+      "year": 2021,
+      "type": "tv",
+      "score": 79,
+      "rtScore": "83%",
+      "scScore": "non vérifié",
+      "platform": "Netflix",
+      "actors": [
+        "Jessie Mei Li",
+        "Ben Barnes",
+        "Archie Renaux"
+      ],
+      "synopsis": "Alina, cartographe orpheline, découvre un pouvoir de lumière capable de détruire le Fold qui coupe son pays en deux. Magie, guerre de factions et destin.",
+      "matchPoints": [
+        "Magie et pouvoirs, univers riche de saga comme La Roue du temps notée 9,5",
+        "Orpheline qui cherche sa place, identité et lien quasi fraternel avec Mal"
+      ],
+      "reason": "Saga magie Netflix annulée après deux saisons : proposée pour l'univers, en sachant la fin ouverte."
+    },
+    {
+      "title": "The Impossible",
+      "originalTitle": "Lo imposible",
+      "year": 2012,
+      "type": "movie",
+      "score": 78,
+      "rtScore": "81%",
+      "scScore": "6.5/10",
+      "platform": "Disney+",
+      "actors": [
+        "Naomi Watts",
+        "Ewan McGregor",
+        "Tom Holland"
+      ],
+      "synopsis": "Le tsunami de 2004 sépare une famille en vacances en Thaïlande. Mère et fils aîné, blessés, tentent de survivre et de retrouver les leurs.",
+      "matchPoints": [
+        "Tom Holland, que tu notes 5/5, adolescent dans une performance remarquée",
+        "Séparation familiale et deuil possible, émotion brute comme This Is Us"
+      ],
+      "reason": "Proposé pour Tom Holland et l'émotion familiale ; images de catastrophe parfois dures."
+    },
+    {
+      "title": "Nos étoiles contraires",
+      "originalTitle": "The Fault in Our Stars",
+      "year": 2014,
+      "type": "movie",
+      "score": 77,
+      "rtScore": "81%",
       "scScore": "5.9/10",
       "platform": "Disney+",
       "actors": [
-        "Amanda Seyfried",
-        "Lewis Pullman",
-        "Thomasin McKenzie"
+        "Shailene Woodley",
+        "Ansel Elgort",
+        "Laura Dern"
       ],
-      "synopsis": "Ann Lee fonde la secte des Shakers au XVIIIe siècle, entre extases dansées et persécutions. Comédie musicale d'auteur de Mona Fastvold, arrivée le 11 décembre sur Disney+.",
+      "synopsis": "Hazel, adolescente atteinte d'un cancer, rencontre Gus dans un groupe de soutien. Leur histoire se vit sous la menace permanente de la maladie.",
       "matchPoints": [
-        "Musique et beauté formelle, femme visionnaire et spiritualité",
-        "Amanda Seyfried habitée ; public français divisé, à découvrir en connaissance de cause"
+        "Shailene Woodley, que tu notes 5/5, dans son rôle signature",
+        "Maladie et deuil anticipé, émotion frontale comme This Is Us"
       ],
-      "reason": "Nouveauté Disney+ divisive mais fascinante : Seyfried en prophétesse qui chante et danse sa foi."
-    },
-    {
-      "title": "Suzume",
-      "originalTitle": "Suzume",
-      "year": 2022,
-      "type": "movie",
-      "score": 80,
-      "rtScore": "96%",
-      "scScore": "7.1/10",
-      "platform": "Netflix",
-      "actors": [
-        "Nanoka Hara",
-        "Hokuto Matsumura",
-        "Eri Fukatsu"
-      ],
-      "synopsis": "Suzume, 17 ans, ferme des portes d'où s'échappent des catastrophes, aidée d'un jeune homme transformé en chaise. Makoto Shinkai, deuil et voyage initiatique.",
-      "matchPoints": [
-        "Deuil et surnaturel, belles images à couper le souffle comme Your Name",
-        "Personnages attachants, émotion et musique, ton trio gagnant"
-      ],
-      "reason": "Shinkai sur Netflix : des portes à fermer, un deuil à traverser, des images sublimes."
-    },
-    {
-      "title": "Gloutons et Dragons",
-      "originalTitle": "Delicious in Dungeon",
-      "year": 2024,
-      "type": "anime",
-      "score": 84,
-      "rtScore": "100%",
-      "scScore": "7.5/10",
-      "platform": "Netflix",
-      "actors": [
-        "Kentarō Kumagai",
-        "Sayaka Senbongi",
-        "Asuna Tomari"
-      ],
-      "synopsis": "Pour sauver leur amie avalée par un dragon, des aventuriers descendent dans le donjon en cuisinant les monstres qu'ils tuent. Studio Trigger, d'après Ryoko Kui.",
-      "matchPoints": [
-        "Univers riche de fantasy, humour fin et personnages attachants",
-        "Écriture maligne sur la nourriture, l'amitié et le deuil, animation superbe"
-      ],
-      "reason": "L'animé fantasy le plus malin de Netflix : on y mange des monstres et on y parle du deuil."
-    },
-    {
-      "title": "Dandadan",
-      "originalTitle": "Dandadan",
-      "year": 2024,
-      "type": "anime",
-      "score": 83,
-      "rtScore": "100%",
-      "scScore": "7.6/10",
-      "platform": "Netflix",
-      "actors": [
-        "Shion Wakayama",
-        "Natsuki Hanae",
-        "Mayumi Tanaka"
-      ],
-      "synopsis": "Momo croit aux fantômes, Okarun aux aliens : ils se défient et découvrent que les deux existent. Surnaturel déchaîné, saison 2 en 2025.",
-      "matchPoints": [
-        "Surnaturel sous toutes ses formes, ton thème n°1, rythme haletant",
-        "Animation explosive, personnages attachants et humour jamais potache"
-      ],
-      "reason": "Fantômes contre aliens, saison 2 dispo : l'animé surnaturel le plus électrique de Netflix."
-    },
-    {
-      "title": "Look Back",
-      "originalTitle": "Look Back",
-      "year": 2024,
-      "type": "anime",
-      "score": 85,
-      "rtScore": "100%",
-      "scScore": "7.3/10",
-      "platform": "Prime Video",
-      "actors": [
-        "Yuumi Kawai",
-        "Mizuki Yoshida"
-      ],
-      "synopsis": "Deux collégiennes dessinent un manga ensemble, l'une extravertie, l'autre recluse. 58 minutes d'après Tatsuki Fujimoto, sur l'art, l'amitié et le deuil.",
-      "matchPoints": [
-        "Deuil et création, émotion immense en moins d'une heure",
-        "Belles images dessinées à la main, écriture d'une justesse rare"
-      ],
-      "reason": "58 minutes sur Prime Video, un chef-d'œuvre miniature sur dessiner et perdre quelqu'un."
+      "reason": "Honnêtement : risque romance gnangnan, mais Shailene Woodley et le deuil anticipé peuvent te toucher."
     }
   ]
 }
