@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CinéADN" />
-  <meta name="cineadn-version" content="2026-12-14.26" />
+  <meta name="cineadn-version" content="2026-12-22.27" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>CinéADN • Mon Radar IA</title>
@@ -224,7 +224,7 @@
 
 
     /* Cartes luxe — maquette validée le 13/12/2026 */
-    .lux-card{position:relative;overflow:hidden;margin-bottom:18px;border-radius:24px;background:linear-gradient(165deg,rgba(255,255,255,.065),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.1);box-shadow:0 16px 38px rgba(0,0,0,.34);animation:luxRise .55s cubic-bezier(.22,.8,.3,1) both}
+    .lux-card{content-visibility:auto;contain-intrinsic-size:auto 540px;position:relative;overflow:hidden;margin-bottom:18px;border-radius:24px;background:linear-gradient(165deg,rgba(255,255,255,.065),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.1);box-shadow:0 16px 38px rgba(0,0,0,.34);animation:luxRise .55s cubic-bezier(.22,.8,.3,1) both}
     @keyframes luxRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
     .lux-hero{position:relative;height:205px;overflow:hidden;background:linear-gradient(140deg,#312e81,#7c2d12 82%)}
     .lux-hero.compact{height:168px}
@@ -635,7 +635,7 @@
     <div class="brand-logo">🎬</div>
     <div>
       <h1>CinéADN</h1>
-      <span id="headerStats">0 notée • 0 de côté • 0 talent</span> <span class="app-version-tag">· v2026-12-14.26</span>
+      <span id="headerStats">0 notée • 0 de côté • 0 talent</span> <span class="app-version-tag">· v2026-12-22.27</span>
     </div>
   </div>
   <div class="header-actions">
@@ -806,7 +806,7 @@
         <button class="btn-primary" style="flex:2; margin-top:0;" onclick="syncFromPistache(true)">Synchroniser maintenant</button>
       </div>
       <div class="section-sub" id="pistacheSyncStatus" style="margin-top:8px;"></div>
-      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-14.26 · les nouvelles versions sont détectées automatiquement à l’ouverture.</div>
+      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-22.27 · les nouvelles versions sont vérifiées une fois par jour.</div>
     </div>
 
     <div class="card" style="border-color:rgba(139,92,246,0.4);">
@@ -1141,17 +1141,61 @@
   const platformChecking = new Set();
 
   let saveErrorShown=false;
-  function saveState(){try{const raw=JSON.stringify(state);const curScore=stateRichness(state);const prev=localStorage.getItem('cineadn_state');const prevObj=parseStateCandidate(prev);const prevScore=prevObj?stateRichness(prevObj):-1;
-    // Garde-fou anti-réinitialisation : un état pauvre (ex. chargement
-    // vide) n'écrase jamais une copie plus riche. La copie de sécurité
-    // et la copie « la plus riche » ne sont remplacées que par un état
-    // au moins aussi riche.
-    if(prev&&prev!==raw&&prevScore>=curScore-20){const bakObj=parseStateCandidate(localStorage.getItem('cineadn_state_backup'));if(!bakObj||prevScore>=stateRichness(bakObj))localStorage.setItem('cineadn_state_backup',prev);}
-    const richObj=parseStateCandidate(localStorage.getItem('cineadn_state_richest'));
-    if(curScore>0&&(!richObj||curScore>=stateRichness(richObj)))localStorage.setItem('cineadn_state_richest',raw);
-    if(prevScore>curScore+20&&curScore<50){/* état principal plus riche que l'état en mémoire : on ne l'écrase pas */ }
-    else localStorage.setItem('cineadn_state',raw);
-    localStorage.setItem('cineadn_state_meta',JSON.stringify({savedAt:new Date().toISOString(),works:(state.works||[]).length}));state.lastAutoBackupAt=new Date().toISOString();}catch(e){if(!saveErrorShown){saveErrorShown=true;setTimeout(()=>showToast('⚠️ Sauvegarde locale impossible : exporte une sauvegarde dans Réglages.'),50);}}updateHeaderStats();try{if(typeof schedulePistacheBackupAfterChange==='function')schedulePistacheBackupAfterChange();}catch(e){}}
+  // Sauvegarde locale allégée (22/12/2026, anti-lag) : les appels
+  // rapprochés sont regroupés (400 ms), et les scores de richesse des
+  // copies locales sont mis en cache au lieu de re-parser ~2 Mo à
+  // chaque enregistrement. Les garde-fous anti-perte sont inchangés :
+  // un état pauvre n'écrase jamais une copie plus riche, la copie de
+  // sécurité et la copie « la plus riche » ne sont remplacées que par
+  // un état au moins aussi riche. Écriture forcée quand l'appli passe
+  // en arrière-plan ou se ferme (pagehide / visibilitychange).
+  let _saveTimer=null,_savePending=false;
+  let _cachedPrevRaw=null,_cachedPrevScore=null,_cachedBackupScore=null,_cachedRichestScore=null;
+  function flushSaveState(){
+    if(_saveTimer){clearTimeout(_saveTimer);_saveTimer=null;}
+    if(!_savePending)return;
+    _savePending=false;
+    try{
+      const raw=JSON.stringify(state);
+      if(raw===_cachedPrevRaw)return;
+      const curScore=stateRichness(state);
+      let prev=_cachedPrevRaw,prevScore=_cachedPrevScore;
+      if(prevScore===null){
+        prev=localStorage.getItem('cineadn_state');
+        const prevObj=parseStateCandidate(prev);
+        prevScore=prevObj?stateRichness(prevObj):-1;
+      }
+      if(prev&&prev!==raw&&prevScore>=curScore-20){
+        if(_cachedBackupScore===null){
+          const bakObj=parseStateCandidate(localStorage.getItem('cineadn_state_backup'));
+          _cachedBackupScore=bakObj?stateRichness(bakObj):-1;
+        }
+        if(prevScore>=_cachedBackupScore){localStorage.setItem('cineadn_state_backup',prev);_cachedBackupScore=prevScore;}
+      }
+      if(_cachedRichestScore===null){
+        const richObj=parseStateCandidate(localStorage.getItem('cineadn_state_richest'));
+        _cachedRichestScore=richObj?stateRichness(richObj):-1;
+      }
+      if(curScore>0&&curScore>=_cachedRichestScore){localStorage.setItem('cineadn_state_richest',raw);_cachedRichestScore=curScore;}
+      if(prevScore>curScore+20&&curScore<50){/* état principal plus riche que l'état en mémoire : on ne l'écrase pas */ }
+      else {localStorage.setItem('cineadn_state',raw);_cachedPrevRaw=raw;_cachedPrevScore=curScore;}
+      localStorage.setItem('cineadn_state_meta',JSON.stringify({savedAt:new Date().toISOString(),works:(state.works||[]).length}));
+      state.lastAutoBackupAt=new Date().toISOString();
+    }catch(e){
+      if(!saveErrorShown){saveErrorShown=true;setTimeout(()=>showToast('⚠️ Sauvegarde locale impossible : exporte une sauvegarde dans Réglages.'),50);}
+    }
+  }
+  let _adnEpoch=0;
+  function saveState(){
+    _adnEpoch++;
+    _savePending=true;
+    updateHeaderStats();
+    try{if(typeof schedulePistacheBackupAfterChange==='function')schedulePistacheBackupAfterChange();}catch(e){}
+    if(_saveTimer)clearTimeout(_saveTimer);
+    _saveTimer=setTimeout(flushSaveState,400);
+  }
+  window.addEventListener('pagehide',flushSaveState);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSaveState();});
   let undoSnapshot=null;
   function snapshotState(){try{return JSON.parse(JSON.stringify(state));}catch(e){return null;}}
   function offerUndo(label,snap){if(!snap)return;undoSnapshot=snap;showToast(label,()=>{if(undoSnapshot){state=undoSnapshot;undoSnapshot=null;saveState();renderWorks();renderUnseen();renderActors();renderCatalogGrid(catalogSearchMode);renderRecommendations();renderRefusals();showToast('↩️ Action annulée');}});}
@@ -1367,6 +1411,7 @@
   async function ensurePlatforms(items,onDone){
     const todo=[...new Map((items||[]).filter(needsPlatformCheck).map(it=>[platformCheckKey(it),it])).values()];
     if(!todo.length) return;
+    let anyChanged=false;
     for(let i=0;i<todo.length;i+=6){
       const batch=todo.slice(i,i+6);
       batch.forEach(it=>{platformChecking.add(platformCheckKey(it));platformCheckAttempted.add(platformCheckKey(it));});
@@ -1386,8 +1431,11 @@
           platformChecking.delete(platformCheckKey(item));
         }
       }));
-      if(onDone) onDone(changed);
+      if(changed) anyChanged=true;
     }
+    // Un seul callback à la fin (anti-lag 22/12/2026) : avant, chaque
+    // lot de 6 titres déclenchait sauvegarde + re-rendu complet.
+    if(onDone) onDone(anyChanged);
   }
   function updatePlatformScope(kind,hiddenCount,unknownCount,outsideCount){
     const countEl=document.getElementById(kind==='catalog'?'catalogPlatformScopeCount':'recPlatformScopeCount');
@@ -2022,14 +2070,19 @@
   let lastForYouRefresh = 0;
   async function refreshForYou(manual=false){
     const now=Date.now();
-    if(!manual&&now-lastForYouRefresh<1500) return;
+    // Anti-lag (22/12/2026) : les retours dans l'appli (focus, pageshow,
+    // visibilité, changement d'onglet) ne relancent ni rendu ni synchro
+    // plus d'une fois toutes les 5 minutes. Le bouton Actualiser
+    // (manual=true) reste immédiat.
+    if(!manual&&now-lastForYouRefresh<5*60*1000) return;
     lastForYouRefresh=now;
     // Recalcule immédiatement l’ordre avec les notes les plus récentes,
     // puis relance la synchronisation Pistache sans toucher aux filtres.
     renderRecommendations();
     if(getCombinedRecommendations().length<6) refreshSmartRecs(false);
+    const versionBefore=state.pistacheSyncVersion;
     await syncFromPistache(manual);
-    renderRecommendations();
+    if(manual||state.pistacheSyncVersion!==versionBefore) renderRecommendations();
   }
   function switchTab(tab) {
     // Changement d'onglet : fermer la fiche et couper tout média en cours.
@@ -2042,7 +2095,10 @@
     updateBottomNavActive();
     if (tab === 'foryou') {
       refreshForYou(false);
+    } else if (tab === 'actors') {
+      renderActors();
     } else if (tab === 'sync') {
+      try { renderRefusals(); refreshLocalCopiesInfo(); } catch (e) {}
       try { if (typeof renderPistacheBackupStatus === 'function') renderPistacheBackupStatus(true); } catch (e) {}
     } else if (tab === 'collection' && currentCollectionMode === 'catalog' && catalogItems.length === 0) {
       loadCatalogCategory('known');
@@ -2565,7 +2621,10 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   // Migration idempotente, lancée à chaque ouverture et après import :
   // toutes les séries déjà notées passent en tout vu, et une série notée
   // ne peut plus rester dans « Pas vu » ni dans « De côté ».
+  let _migratedEpoch=-1;
   function migrateRatedSeriesAllCaughtUp(){
+    if(_migratedEpoch===_adnEpoch)return 0;
+    _migratedEpoch=_adnEpoch;
     let changed=0;
     (state.works||[]).forEach(w=>{
       normalizeItemType(w);
@@ -2596,72 +2655,119 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   }
 
   // --- RADAR NOUVELLES SAISONS ---
+  // Anti-lag (22/12/2026) : le radar interrogeait TMDB pour chaque
+  // série suivie, en file indienne, à CHAQUE ouverture. Il ne tourne
+  // plus qu'une fois par jour, par lots parallèles de 6 ; entre deux
+  // passages, les alertes connues sont relues depuis un petit cache
+  // local (cloche et liste restent justes, sans réseau).
+  const RADAR_LAST_KEY='cineadn_radar_last_check';
+  const RADAR_CACHE_KEY='cineadn_season_alerts_cache';
+  function pruneSeasonAlertsCache(){
+    seasonAlertsCache=(seasonAlertsCache||[]).filter(a=>{
+      const w=(state.works||[]).find(x=>x.id===a.workId);
+      if(!w||w.abandoned||!(w.rating>=6.5))return false;
+      if(w.allCaughtUp&&!hasExplicitManualSeasons(w)&&Number(a.nextSeason)<=Number(w.caughtUpSeason||0))return false;
+      a.isMuted=(state.mutedSeasonIds||[]).includes(a.workId);
+      a.watchedCount=(w.watchedSeasons||[]).length;
+      return true;
+    });
+  }
+  function persistSeasonAlertsCache(){
+    try{localStorage.setItem(RADAR_CACHE_KEY,JSON.stringify(seasonAlertsCache));}catch(e){}
+  }
+  function loadSeasonAlertsCache(){
+    try{
+      const raw=localStorage.getItem(RADAR_CACHE_KEY);
+      const parsed=raw?JSON.parse(raw):null;
+      if(Array.isArray(parsed))seasonAlertsCache=parsed;
+    }catch(e){}
+    pruneSeasonAlertsCache();
+  }
+  function updateSeasonAlertsUI(){
+    const activeCount=seasonAlertsCache.filter(a=>!a.isMuted).length;
+    const bellCountEl=document.getElementById('bellCount');
+    if(bellCountEl)bellCountEl.textContent=activeCount;
+    const countSeasonsEl=document.getElementById('countSeasonsAlerts');
+    if(countSeasonsEl)countSeasonsEl.textContent=activeCount;
+    const bellBtn=document.getElementById('headerBellBtn');
+    if(bellBtn){
+      if(activeCount>0)bellBtn.classList.add('has-alerts');
+      else bellBtn.classList.remove('has-alerts');
+    }
+    renderSeasonAlertsList();
+  }
   async function checkNewSeasonsRadar() {
     if (!state.tmdbKey) return;
-    const alerts = [];
+    let lastCheck=0;
+    try{lastCheck=Number(localStorage.getItem(RADAR_LAST_KEY))||0;}catch(e){}
+    if(Date.now()-lastCheck<24*60*60*1000){
+      loadSeasonAlertsCache();
+      updateSeasonAlertsUI();
+      return;
+    }
     const trackedSeries = state.works.filter(w =>
       itemMediaType(w) === 'tv' &&
       w.tmdbId &&
       !w.abandoned &&
       w.rating >= 6.5
     );
-
-    for (const s of trackedSeries) {
-      try {
-        const res = await fetch(`https://api.themoviedb.org/3/tv/${s.tmdbId}?api_key=${state.tmdbKey}&language=fr-FR`);
-        const data = await res.json();
-        const airedSeasons = (data.seasons || []).filter(sec => sec.season_number > 0 && sec.air_date && new Date(sec.air_date) <= new Date());
-        const maxAired = airedSeasons.length ? Math.max(...airedSeasons.map(sec => sec.season_number)) : 0;
-
-        if (maxAired > 0) {
-          // Série notée sans référence posée (notation express, import,
-          // migration) : on pose la référence sur la dernière saison
-          // sortie SANS alerte. Seule une saison ultérieure alertera.
-          if (isRatedTvWork(s) && !s.abandoned && !hasExplicitManualSeasons(s) && (!s.allCaughtUp || !Number(s.caughtUpSeason))) {
-            markRatedSeriesAllCaughtUp(s, maxAired);
+    const found=[];
+    let successes=0,stateChanged=false;
+    for(let i=0;i<trackedSeries.length;i+=6){
+      await Promise.all(trackedSeries.slice(i,i+6).map(async (s,idx)=>{
+        try {
+          const res = await fetch(`https://api.themoviedb.org/3/tv/${s.tmdbId}?api_key=${encodeURIComponent(state.tmdbKey)}&language=fr-FR`);
+          if(!res.ok) return;
+          const data = await res.json();
+          successes++;
+          const airedSeasons = (data.seasons || []).filter(sec => sec.season_number > 0 && sec.air_date && new Date(sec.air_date) <= new Date());
+          const maxAired = airedSeasons.length ? Math.max(...airedSeasons.map(sec => sec.season_number)) : 0;
+          if (maxAired > 0) {
+            // Série notée sans référence posée (notation express, import,
+            // migration) : on pose la référence sur la dernière saison
+            // sortie SANS alerte. Seule une saison ultérieure alertera.
+            if (isRatedTvWork(s) && !s.abandoned && !hasExplicitManualSeasons(s) && (!s.allCaughtUp || !Number(s.caughtUpSeason))) {
+              if(markRatedSeriesAllCaughtUp(s, maxAired))stateChanged=true;
+            }
+            // Référence impossible (saison annoncée comptée trop tôt) : on
+            // la recale sur la dernière saison réellement sortie.
+            if (s.allCaughtUp && Number(s.caughtUpSeason) > maxAired) {
+              s.caughtUpSeason = maxAired;
+              s.watchedSeasons = seasonRange(maxAired);
+              s.totalSeasons = maxAired;
+              stateChanged=true;
+            }
+            const newTotal=Math.max(Number(s.totalSeasons)||0, maxAired);
+            if(newTotal!==Number(s.totalSeasons||0)){s.totalSeasons=newTotal;stateChanged=true;}
+            const watched = s.watchedSeasons || [];
+            const unwatched = alertableSeasons(s, airedSeasons);
+            if (unwatched.length > 0) {
+              found.push({order:i+idx,alert:{
+                workId: s.id,
+                title: s.title,
+                poster: s.poster,
+                nextSeason: unwatched[0].season_number,
+                totalAired: airedSeasons.length,
+                watchedCount: watched.length,
+                isMuted: state.mutedSeasonIds.includes(s.id)
+              }});
+            }
           }
-          // Référence impossible (saison annoncée comptée trop tôt) :
-          // on la recale sur la dernière saison réellement sortie.
-          if (s.allCaughtUp && Number(s.caughtUpSeason) > maxAired) {
-            s.caughtUpSeason = maxAired;
-            s.watchedSeasons = seasonRange(maxAired);
-            s.totalSeasons = maxAired;
-          }
-          s.totalSeasons = Math.max(Number(s.totalSeasons)||0, maxAired);
-          const watched = s.watchedSeasons || [];
-          const unwatched = alertableSeasons(s, airedSeasons);
-          if (unwatched.length > 0) {
-            const nextNum = unwatched[0].season_number;
-            const isMuted = state.mutedSeasonIds.includes(s.id);
-            alerts.push({
-              workId: s.id,
-              title: s.title,
-              poster: s.poster,
-              nextSeason: nextNum,
-              totalAired: airedSeasons.length,
-              watchedCount: watched.length,
-              isMuted
-            });
-          }
-        }
-      } catch (e) {}
+        } catch (e) {}
+      }));
     }
-
-    seasonAlertsCache = alerts;
-    const activeCount = alerts.filter(a => !a.isMuted).length;
-
-    const bellCountEl = document.getElementById('bellCount');
-    if (bellCountEl) bellCountEl.textContent = activeCount;
-    const countSeasonsEl = document.getElementById('countSeasonsAlerts');
-    if (countSeasonsEl) countSeasonsEl.textContent = activeCount;
-    const bellBtn = document.getElementById('headerBellBtn');
-    if (bellBtn) {
-      if (activeCount > 0) bellBtn.classList.add('has-alerts');
-      else bellBtn.classList.remove('has-alerts');
+    // Réseau totalement en échec : on garde l'ancien cache et on
+    // réessaiera à la prochaine ouverture, sans bloquer 24 h.
+    if(trackedSeries.length&&!successes){
+      loadSeasonAlertsCache();
+      updateSeasonAlertsUI();
+      return;
     }
-
-    saveState();
-    renderSeasonAlertsList();
+    seasonAlertsCache=found.sort((a,b)=>a.order-b.order).map(x=>x.alert);
+    persistSeasonAlertsCache();
+    try{localStorage.setItem(RADAR_LAST_KEY,String(Date.now()));}catch(e){}
+    if(stateChanged)saveState();
+    updateSeasonAlertsUI();
   }
 
   function toggleMuteSeasonAlert(workId) {
@@ -2673,7 +2779,10 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       showToast("🔕 Rappel masqué pour cette série");
     }
     saveState();
-    checkNewSeasonsRadar();
+    // Mise à jour locale immédiate, sans relancer le radar TMDB.
+    pruneSeasonAlertsCache();
+    persistSeasonAlertsCache();
+    updateSeasonAlertsUI();
   }
 
   function renderSeasonAlertsList() {
@@ -3028,7 +3137,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     const list = document.getElementById('unseenList');
     if (!list) return;
     normalizeAsideLevels();
-    const all=(state.unseen||[]).map((u,idx)=>({u,idx,level:asideLevel(u),score:computeAdn(u).score}));
+    const all=(state.unseen||[]).map((u,idx)=>{const a=computeAdn(u);return {u:{...u,_predicted:a.predicted},idx,level:asideLevel(u),score:a.score};});
     const counts={all:all.length,movie:0,tv:0,anime:0};
     all.forEach(({u})=>{const t=normalizeItemType(u).type;if(counts[t]!==undefined)counts[t]++;});
     const labels={all:'Tout',movie:'Films',tv:'Séries',anime:'Animés'};
@@ -3607,8 +3716,9 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     list.sort((a,b)=>actorSort==='name'?a.name.localeCompare(b.name,'fr'):(b._rating-a._rating)||a.name.localeCompare(b.name,'fr'));
     if(!list.length){grid.innerHTML='<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:24px">Aucun acteur dans ce filtre. Note un acteur depuis le casting d’une fiche, il apparaîtra ici.</div>';return;}
     window._castingPeople=list;
+    const combinedRecs=getCombinedRecommendationsRaw();
     grid.innerHTML=list.map((a,ai)=>{
-      const titles=getCombinedRecommendationsRaw().filter(r=>(r.actors||[]).some(x=>normalizeTitleKey(x)===normalizeTitleKey(a.name))).length;
+      const titles=combinedRecs.filter(r=>(r.actors||[]).some(x=>normalizeTitleKey(x)===normalizeTitleKey(a.name))).length;
       return `<div class="actor-card hearts-${a.hearts||0}">
         <button class="del-actor" onclick="removeCastingPerson(${ai})" aria-label="Retirer ${esc(a.name)}">✕</button>
         <img src="${esc(a.photo||'https://via.placeholder.com/80?text=👤')}" alt="" onerror="this.src='https://via.placeholder.com/80?text=👤'" />
@@ -3738,7 +3848,10 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     state.notSeenTitles=kept;
     return changed;
   }
+  let _handledCache=null,_handledCacheKey='';
   function handledIdentities(includeSnoozed=true,includeNotSeen=false){
+    const cacheKey=_adnEpoch+'|'+(includeSnoozed?1:0)+'|'+(includeNotSeen?1:0)+'|'+Math.floor(Date.now()/3600000);
+    if(_handledCache&&_handledCacheKey===cacheKey)return _handledCache;
     const entries=[];
     const add=(item,kind)=>{if(item)entries.push({id:itemIdentity(item),kind});};
     (state.works||[]).forEach(w=>add(w,'rated'));
@@ -3749,6 +3862,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     (state.dismissed||[]).forEach(d=>add(d,'excluded'));
     if(includeNotSeen)(state.notSeenTitles||[]).filter(x=>isNotSeenActive(x)&&!ratedWorks.some(w=>sameWork(w,x))).forEach(x=>add(x,'notseen'));
     if(includeSnoozed)(state.snoozed||[]).filter(x=>new Date(x.until)>new Date()).forEach(x=>add(x,'snoozed'));
+    _handledCache=entries;_handledCacheKey=cacheKey;
     return entries;
   }
   function makeHandledMatcher(includeSnoozed=true,includeNotSeen=false){
@@ -3819,15 +3933,17 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   function getCombinedRecommendationsRaw() {
     const combined = [];
     const isHandled = makeHandledMatcher(true);
+    const combinedIds=[];
     const push = (r,isAI)=>{
       if(!r||!r.title||isHandled(r)) return;
-      if(!combined.some(c=>sameWork(c,r))&&!sessionHiddenTitles.has(r.title.toLowerCase()))combined.push({...r,isAI});
+      const id=itemIdentity(r);
+      if(!combinedIds.some(c=>identitiesMatch(c,id))&&!sessionHiddenTitles.has(r.title.toLowerCase())){combined.push({...r,isAI});combinedIds.push(id);}
     };
     state.aiRecommendations.forEach(r=>push(r,true));
     // Toujours compléter avec l'Auto-Radar : plus de choix, du nouveau à chaque lot.
     state.smartRecommendations.forEach(r=>push(r,false));
     return combined
-      .map(r=>({...r,_adj:adjustedScore(r)}))
+      .map(r=>{const a=computeAdn(r);return {...r,_adj:a.score,_predicted:a.predicted};})
       .sort((a,b)=>b._adj-a._adj);
   }
   function getCombinedRecommendations() {
@@ -4820,10 +4936,9 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     // le thème fin Mondes en plus de la confirmation genre, double comptage.
     return [item.title,item.originalTitle,item.synopsis,item.overview,item.reason,(item.matchPoints||[]).join(' '),(item.keywords||[]).join(' '),(item.posTags||[]).join(' ')].filter(Boolean).join(' ').toLowerCase();
   }
-  let _learnedCache=null,_learnedKey='';
+  let _learnedCache=null,_learnedEpoch=-1;
   function learnedThemeAdjust(){
-    const key=(state.works||[]).map(w=>w.title+':'+w.rating+':'+(w.abandoned?1:0)+':'+(w.rewatchCount||0)).join('|');
-    if(_learnedCache&&_learnedKey===key)return _learnedCache;
+    if(_learnedCache&&_learnedEpoch===_adnEpoch)return _learnedCache;
     const raw={}; ADN_THEMES.forEach(t=>raw[t.id]=0);
     (state.works||[]).forEach(w=>{
       const txt=adnThemeText(w); let delta=((Number(w.rating)||6)-6.5)/3.5;
@@ -4837,7 +4952,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       const cap=t.fine*ADN_PARAMS.learnPct; // apprentissage ±20 % maximum
       adj[t.id]=adnRound(cap*raw[t.id]/(2+Math.abs(raw[t.id])));
     });
-    _learnedCache=adj;_learnedKey=key;return adj;
+    _learnedCache=adj;_learnedEpoch=_adnEpoch;return adj;
   }
   function actorRating(name){
     const r=(state.actorRatings||{})[normalizeTitleKey(name)];
@@ -4852,10 +4967,9 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     return r&&r.rating?Number(r.rating):0;
   }
   function directorStarsHtml(name){const r=directorRating(name);const k=esc(normalizeTitleKey(name));return r?`<div class="cast-stars" data-director-stars="${k}">${'★'.repeat(r)}${'☆'.repeat(5-r)} ${r}/5</div>`:`<div class="cast-stars" data-director-stars="${k}" style="color:var(--text-muted)">☆ Noter 1-5</div>`;}
-  let _directorsCache=null,_directorsKey='';
+  let _directorsCache=null,_directorsEpoch=-1;
   function learnedDirectors(){
-    const key=(state.works||[]).map(w=>w.title+':'+w.rating+':'+(w.abandoned?1:0)+':'+(w.rewatchCount||0)+':'+itemCreatorsDetailed(w).map(c=>c.name).join(',')).join('|');
-    if(_directorsCache&&_directorsKey===key)return _directorsCache;
+    if(_directorsCache&&_directorsEpoch===_adnEpoch)return _directorsCache;
     const map=new Map();
     (state.works||[]).forEach(w=>{
       const creators=itemCreatorsDetailed(w);
@@ -4878,7 +4992,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       v.pts=adnRound(Math.max(-cap,Math.min(cap,4*avg)));
       v.cap=cap;
     });
-    _directorsCache=map;_directorsKey=key;return map;
+    _directorsCache=map;_directorsEpoch=_adnEpoch;return map;
   }
   function directorEffect(name){
     const r=directorRating(name);
@@ -4896,12 +5010,19 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     if(_backfillCreatorsDone||!state.tmdbKey)return; _backfillCreatorsDone=true;
     const todo=(state.works||[]).filter(w=>w.tmdbId&&!itemCreatorsDetailed(w).length).slice(0,60);
     if(!todo.length)return;
+    // Anti-lag (22/12/2026) : ce rattrapage créateurs (jusqu'à 60
+    // fiches TMDB) ne tourne plus qu'une fois par jour.
+    try{
+      const last=Number(localStorage.getItem('cineadn_backfill_last'))||0;
+      if(Date.now()-last<24*60*60*1000)return;
+      localStorage.setItem('cineadn_backfill_last',String(Date.now()));
+    }catch(e){}
     let changed=false;
     for(let i=0;i<todo.length;i+=6){
       const r=await Promise.all(todo.slice(i,i+6).map(w=>enrichItem(w).catch(()=>false)));
       if(r.some(Boolean))changed=true;
     }
-    if(changed){saveState();renderRecommendations();renderActors();}
+    if(changed){saveState();if(currentTab==='foryou')renderRecommendations();if(currentTab==='actors')renderActors();}
   }
   function computeAdnLegacy(item){
     if(!item)return{score:0,lines:[]};
@@ -5094,11 +5215,10 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     if(item.year)f.set('dec:'+String(item.year).slice(0,3),0.3);
     return f;
   }
-  let _v2Cache=null,_v2Key='';
+  let _v2Cache=null,_v2Epoch=-1;
   function v2Model(){
+    if(_v2Cache&&_v2Epoch===_adnEpoch)return _v2Cache;
     const works=(state.works||[]).filter(w=>Number(w.rating)>0&&normalizeTitleKey(w.title)!=='arcane');
-    const key=works.map(w=>w.title+':'+w.rating+':'+(w.keywords||[]).length+':'+(w.creators||[]).join(',')).join('|');
-    if(_v2Cache&&_v2Key===key)return _v2Cache;
     const mu=works.length?works.reduce((a,w)=>a+Number(w.rating),0)/works.length:7;
     const feats=works.map(v2Features);
     const norms=feats.map(f=>Math.sqrt([...f.values()].reduce((a,v)=>a+v*v,0))||1);
@@ -5110,8 +5230,8 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       (w.keywords||[]).forEach(k=>{const key=String(k).toLowerCase();if(!V2_STOP_KW.has(key))addDev(devMaps.kw,key,Number(w.rating));});
       itemCreatorsDetailed(w).forEach(c=>addDev(devMaps.creator,normalizeTitleKey(c.name),Number(w.rating)));
     });
-    _v2Cache={works,mu,feats,norms,devMaps};
-    _v2Key=key;
+    _v2Cache={works,mu,feats,norms,devMaps,identities:works.map(w=>itemIdentity(w))};
+    _v2Epoch=_adnEpoch;
     return _v2Cache;
   }
   function v2Deviation(map,key,mu,cap,k){
@@ -5161,8 +5281,9 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     const f=v2Features(item);
     const normF=Math.sqrt([...f.values()].reduce((a,v)=>a+v*v,0))||1;
     const sims=[];
+    const itemId=itemIdentity(item);
     model.works.forEach((w,i)=>{
-      if(sameWork(w,item))return;
+      if(identitiesMatch(model.identities[i],itemId))return;
       let inter=0;
       f.forEach((v,k)=>{const ov=model.feats[i].get(k);if(ov)inter+=Math.min(v,ov);});
       const sim=inter/(normF*model.norms[i]);
@@ -5192,8 +5313,8 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       legacyScore:legacy.score,legacyLines:legacy.lines};
   }
   function predictedLabel(item){
-    const a=computeAdn(item);
-    return 'Prédit '+String(a.predicted).replace('.',',')+'/10';
+    const predicted=(item&&item._predicted!=null)?item._predicted:computeAdn(item).predicted;
+    return 'Prédit '+String(predicted).replace('.',',')+'/10';
   }
 
   // Notation des réalisateurs / créateurs, 1 à 5 étoiles
@@ -5274,7 +5395,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     // Reprise de côté : les Pépites passent avant les Idées et avant les
     // propositions actives à score comparable, via un bonus de classement
     // Ce soir uniquement (le score ADN affiché ne change pas).
-    const aside=(state.unseen||[]).map((u,idx)=>({...u,_adj:computeAdn(u).score,_asideIdx:idx,_asideLevel:asideLevel(u)}))
+    const aside=(state.unseen||[]).map((u,idx)=>{const a=computeAdn(u);return {...u,_adj:a.score,_predicted:a.predicted,_asideIdx:idx,_asideLevel:asideLevel(u)};})
       .filter(r=>platformAccess(r)==='accessible'&&!isSnoozed(r)&&!(state.works||[]).some(w=>sameWork(w,r)));
     let list=[...aside,...getCombinedRecommendations().filter(r=>platformAccess(r)==='accessible')];
     if(tonightPrefs.format!=='any')list=list.filter(r=>r.type===tonightPrefs.format);
@@ -5522,7 +5643,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   // reste ancienne, BANDEAU VISIBLE avec bouton de rechargement forcé.
   // Jamais de rechargement pendant une notation en cours : le bandeau
   // attend, les données locales ne sont jamais touchées.
-  const APP_VERSION='2026-12-14.26';
+  const APP_VERSION='2026-12-22.27';
   let appVersionCheckAt=0;
   let pendingAppVersion='';
   function versionNumber(v){
@@ -5546,13 +5667,21 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   }
   async function checkForAppUpdate(){
     if(location.protocol!=='https:'&&location.protocol!=='http:')return;
-    if(Date.now()-appVersionCheckAt<60*1000)return;
+    // Anti-lag (22/12/2026) : cette vérification retéléchargeait tout
+    // l'index.html à chaque retour dans l'appli. Une fois par jour
+    // suffit ; le bandeau + bouton manuel restent là si une nouvelle
+    // version est détectée. L'horodatage n'est posé qu'après un
+    // téléchargement réussi, pour réessayer si le réseau a échoué.
+    let lastCheck=0;
+    try{lastCheck=Number(localStorage.getItem('cineadn_update_last_check'))||0;}catch(e){}
+    if(Date.now()-Math.max(appVersionCheckAt,lastCheck)<24*60*60*1000)return;
     appVersionCheckAt=Date.now();
     try{
       const url=new URL('index.html',location.href);
       url.searchParams.set('_vcheck',String(Date.now()));
       const res=await fetch(url.toString(),{cache:'no-store',headers:{'Cache-Control':'no-cache'}});
       if(!res.ok)return;
+      try{localStorage.setItem('cineadn_update_last_check',String(Date.now()));}catch(e){}
       const html=await res.text();
       const m=html.match(/name="cineadn-version" content="([^"]+)"/);
       if(!m||versionNumber(m[1])<=versionNumber(APP_VERSION))return;
@@ -5590,19 +5719,17 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     try { updatePlatformScope('catalog',null,0,0); updatePlatformScope('rec',null,0,0); } catch (e) {}
     try { updateHeaderStats(); } catch (e) {}
     try { renderPlatforms(); } catch (e) {}
-    try { renderRecommendations(); } catch (e) {}
-    try { renderWorks(); } catch (e) {}
-    try { renderActors(); } catch (e) {}
-    try { renderRefusals(); } catch (e) {}
-    if (getCombinedRecommendations().length < 6) {
-      refreshSmartRecs(false);
-    }
-    checkNewSeasonsRadar();
+    // Anti-lag (22/12/2026) : au démarrage, seul l'onglet actif
+    // (Pour Toi, via refreshForYou) est rendu. Mes notes (300+ cartes),
+    // De côté, Casting et Réglages se rendent à leur ouverture
+    // (switchTab / setCollectionMode). Les tâches de fond sont
+    // différées après le premier affichage et limitées à 1×/jour.
     const syncInput = document.getElementById('pistacheSyncUrlInput');
     if (syncInput) syncInput.value = state.pistacheSyncUrl || "";
     refreshForYou(false);
-    checkForAppUpdate();
-    setTimeout(()=>{try{backfillCreators();}catch(e){}},2500);
+    setTimeout(()=>{try{checkNewSeasonsRadar();}catch(e){}},1200);
+    setTimeout(()=>{try{checkForAppUpdate();}catch(e){}},3000);
+    setTimeout(()=>{try{backfillCreators();}catch(e){}},8000);
     try{initTonightOpen();}catch(e){}
     try{refreshLocalCopiesInfo();}catch(e){}
     try{initPistacheBackup();}catch(e){}
