@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CinéADN" />
-  <meta name="cineadn-version" content="2026-12-22.27" />
+  <meta name="cineadn-version" content="2026-12-24.28" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>CinéADN • Mon Radar IA</title>
@@ -224,6 +224,15 @@
 
 
     /* Cartes luxe — maquette validée le 13/12/2026 */
+    .work-row{display:flex;align-items:center;gap:10px;padding:11px 12px;margin-bottom:8px;border-radius:14px;background:linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.09);cursor:pointer}
+    .work-row-main{flex:1;min-width:0}
+    .work-row-title{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .work-row-meta{font-size:12px;color:var(--text-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .work-row-tags{font-size:11.5px;color:#e8c07a;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .work-row-note{font-size:12px;color:rgba(243,244,246,.75);font-style:italic;margin-top:3px}
+    .work-row-rating{font-weight:800;color:#e8c07a;font-size:14px;white-space:nowrap}
+    .work-row-actions{display:flex;gap:6px}
+    .work-row-actions button{padding:7px 10px;border-radius:10px;font-size:12px}
     .lux-card{content-visibility:auto;contain-intrinsic-size:auto 540px;position:relative;overflow:hidden;margin-bottom:18px;border-radius:24px;background:linear-gradient(165deg,rgba(255,255,255,.065),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.1);box-shadow:0 16px 38px rgba(0,0,0,.34);animation:luxRise .55s cubic-bezier(.22,.8,.3,1) both}
     @keyframes luxRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
     .lux-hero{position:relative;height:205px;overflow:hidden;background:linear-gradient(140deg,#312e81,#7c2d12 82%)}
@@ -635,7 +644,7 @@
     <div class="brand-logo">🎬</div>
     <div>
       <h1>CinéADN</h1>
-      <span id="headerStats">0 notée • 0 de côté • 0 talent</span> <span class="app-version-tag">· v2026-12-22.27</span>
+      <span id="headerStats">0 notée • 0 de côté • 0 talent</span> <span class="app-version-tag">· v2026-12-24.28</span>
     </div>
   </div>
   <div class="header-actions">
@@ -806,7 +815,7 @@
         <button class="btn-primary" style="flex:2; margin-top:0;" onclick="syncFromPistache(true)">Synchroniser maintenant</button>
       </div>
       <div class="section-sub" id="pistacheSyncStatus" style="margin-top:8px;"></div>
-      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-22.27 · les nouvelles versions sont vérifiées une fois par jour.</div>
+      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-24.28 · les nouvelles versions sont vérifiées une fois par jour.</div>
     </div>
 
     <div class="card" style="border-color:rgba(139,92,246,0.4);">
@@ -829,6 +838,16 @@
       <div class="section-title">Mes plateformes actives</div>
       <div class="section-sub">Coche uniquement les abonnements dont tu disposes en France.</div>
       <div id="platformsGrid" class="platforms-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Animés : rare</div>
+      <div class="section-sub">Dosage des animés asiatiques dans les propositions : <strong>rare</strong> = plafond 10 % d’un lot (3 maximum sur 35, le plus souvent 1 ou 2 vraies pépites). L’animation Disney/Pixar et Arcane ne sont pas concernés. Le réglage guide les lots générés et le « Nouveau flot » ; il ne supprime aucun titre déjà proposé.</div>
+      <label style="display:block;font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:5px;" for="animeModeSelect">Dosage des animés asiatiques</label>
+      <select id="animeModeSelect" onchange="setAnimeMode(this.value)" style="width:100%;padding:12px;border-radius:12px;">
+        <option value="rare">Rare — plafond 10 % (1 à 2 pépites le plus souvent)</option>
+        <option value="normal">Normal — dosage classique</option>
+      </select>
     </div>
 
     <div class="card">
@@ -1066,7 +1085,8 @@
       dismissed: [], excludedTitles: [], notSeenTitles: [],
       snoozed: [], actorRatings:{}, directorRatings:{}, refusals:[], lastExportAt:'', lastAutoBackupAt:'',
       pistacheSyncUrl: "./cineadn-propositions.json",
-      pistacheSyncVersion: ""
+      pistacheSyncVersion: "",
+      animeMode: "rare"
     };
     try {
       const raw = localStorage.getItem('cineadn_state');
@@ -1080,6 +1100,7 @@
         parsed = richest.state;
       }
       if (!parsed) return defaultObj;
+      expandCompactState(parsed);
       return {
         tmdbKey: parsed.tmdbKey || DEFAULT_TMDB_KEY,
         geminiInsight: parsed.geminiInsight || "",
@@ -1098,7 +1119,8 @@
         notSeenTitles: [...(Array.isArray(parsed.notSeenTitles)?parsed.notSeenTitles:[]),...(Array.isArray(parsed.notSeen)?parsed.notSeen:[]),...(Array.isArray(parsed.skippedTitles)?parsed.skippedTitles:[]),...(Array.isArray(parsed.passedTitles)?parsed.passedTitles:[])].map(x=>typeof x==='string'?{title:x}:x).filter(x=>x&&x.title),
         snoozed: Array.isArray(parsed.snoozed) ? parsed.snoozed.filter(x => x && x.until && new Date(x.until) > new Date()) : [], actorRatings:parsed.actorRatings||{}, directorRatings:parsed.directorRatings||{}, refusals:Array.isArray(parsed.refusals)?parsed.refusals:[], lastExportAt:parsed.lastExportAt||'', lastAutoBackupAt:parsed.lastAutoBackupAt||'',
         pistacheSyncUrl: parsed.pistacheSyncUrl || "./cineadn-propositions.json",
-        pistacheSyncVersion: parsed.pistacheSyncVersion || ""
+        pistacheSyncVersion: parsed.pistacheSyncVersion || "",
+        animeMode: parsed.animeMode === 'normal' ? 'normal' : 'rare'
       };
     } catch (e) {
       return defaultObj;
@@ -1151,12 +1173,109 @@
   // en arrière-plan ou se ferme (pagehide / visibilitychange).
   let _saveTimer=null,_savePending=false;
   let _cachedPrevRaw=null,_cachedPrevScore=null,_cachedBackupScore=null,_cachedRichestScore=null;
+
+  // Allègement du stockage (24/12/2026, validé par Yo) : les titres
+  // déjà notés gardent tout ce qui sert à l'analyse (note, mots-clés
+  // cochés, commentaire, casting, créateurs, genres, mots-clés TMDB,
+  // plateformes, identifiants, titres, année, type). On retire du
+  // stockage local le synopsis long des œuvres notées, remplacé par
+  // les thèmes ADN calculés (_th / _v2th) pour que le scoring reste
+  // strictement identique ; la fiche détail recharge le synopsis
+  // depuis TMDB à l'ouverture. Les affiches sont stockées en chemin
+  // court et ré-étendues au chargement. Avant la première compaction,
+  // une copie de secours pré-compaction est conservée telle quelle.
+  const TMDB_IMG_PREFIX='https://image.tmdb.org/t/p/';
+  function compactPosterPath(url){
+    const u=String(url||'');
+    const m=u.match(/^https:\/\/image\.tmdb\.org\/t\/p\/(w\d+|original)(\/.*)$/);
+    return m?('~'+m[1]+m[2]):u;
+  }
+  function expandPosterPath(v){
+    const u=String(v||'');
+    const m=u.match(/^~(w\d+|original)(\/.*)$/);
+    return m?(TMDB_IMG_PREFIX+m[1]+m[2]):u;
+  }
+  function expandCompactState(o){
+    if(!o||typeof o!=='object')return o;
+    ['works','unseen','aiRecommendations','smartRecommendations','actors'].forEach(k=>{
+      (Array.isArray(o[k])?o[k]:[]).forEach(it=>{
+        if(!it)return;
+        if(it.poster)it.poster=expandPosterPath(it.poster);
+        if(it.photo)it.photo=expandPosterPath(it.photo);
+        (Array.isArray(it.creatorsDetailed)?it.creatorsDetailed:[]).forEach(c=>{if(c&&c.photo)c.photo=expandPosterPath(c.photo);});
+      });
+    });
+    [o.actorRatings,o.directorRatings].forEach(map=>{
+      Object.values(map||{}).forEach(r=>{if(r&&r.photo)r.photo=expandPosterPath(r.photo);});
+    });
+    return o;
+  }
+  function compactWorkForStorage(w){
+    const c={...w};
+    // Thèmes ADN préservés avant de retirer le synopsis (scoring identique)
+    try{
+      if(typeof ADN_THEMES!=='undefined'&&!Array.isArray(c._th)){
+        const txt=adnThemeText(w);
+        c._th=ADN_THEMES.filter(t=>t.re.test(txt)).map(t=>t.id);
+        c._animConf=/famille|conte|doux|nature|animal|pixar|disney|enfant/.test(txt)?1:0;
+      }
+      if(typeof V2_THEMES!=='undefined'&&!Array.isArray(c._v2th)){
+        const t=v2Text(w);
+        c._v2th=V2_THEMES.filter(([,re])=>re.test(t)).map(([name])=>name);
+      }
+    }catch(e){}
+    delete c.synopsis; delete c.overview;
+    c._compact=1;
+    if(c.poster)c.poster=compactPosterPath(c.poster);
+    if(Array.isArray(c.creatorsDetailed)&&c.creatorsDetailed.length){
+      c.creatorsDetailed=c.creatorsDetailed.map(x=>x?{...x,photo:x.photo?compactPosterPath(x.photo):x.photo}:x);
+      delete c.creators; // doublon des noms de creatorsDetailed
+    }
+    if(c.typeVerifiedAt)c.typeVerifiedAt=1;
+    if(!c.note)delete c.note;
+    if(Array.isArray(c.negTags)&&!c.negTags.length)delete c.negTags;
+    if(Array.isArray(c.posTags)&&!c.posTags.length)delete c.posTags;
+    if(c.platform&&Array.isArray(c.platforms)&&c.platforms.includes(c.platform))delete c.platform;
+    return c;
+  }
+  function compactStateForStorage(st){
+    const c={...st};
+    c.works=(st.works||[]).map(compactWorkForStorage);
+    ['unseen','aiRecommendations','smartRecommendations'].forEach(k=>{
+      c[k]=(st[k]||[]).map(it=>{
+        if(!it)return it;
+        const x={...it};
+        if(x.poster)x.poster=compactPosterPath(x.poster);
+        if(Array.isArray(x.creatorsDetailed))x.creatorsDetailed=x.creatorsDetailed.map(d=>d?{...d,photo:d.photo?compactPosterPath(d.photo):d.photo}:d);
+        if(x.typeVerifiedAt)x.typeVerifiedAt=1;
+        return x;
+      });
+    });
+    c.actors=(st.actors||[]).map(a=>a?{...a,photo:a.photo?compactPosterPath(a.photo):a.photo}:a);
+    return c;
+  }
+  function setAnimeMode(v){
+    state.animeMode=(v==='normal')?'normal':'rare';
+    saveState();
+    showToast(state.animeMode==='rare'?'🌸 Animés : rare (plafond 10 % des propositions)':'🌸 Animés : dosage normal');
+  }
+  function syncAnimeModeSelect(){
+    const el=document.getElementById('animeModeSelect');
+    if(el)el.value=(state.animeMode==='normal')?'normal':'rare';
+  }
+
   function flushSaveState(){
     if(_saveTimer){clearTimeout(_saveTimer);_saveTimer=null;}
     if(!_savePending)return;
     _savePending=false;
     try{
-      const raw=JSON.stringify(state);
+      const raw=JSON.stringify(compactStateForStorage(state));
+      try{
+        if(!localStorage.getItem('cineadn_state_precompact_v28')){
+          const before=localStorage.getItem('cineadn_state');
+          if(before&&before.length>raw.length)localStorage.setItem('cineadn_state_precompact_v28',before);
+        }
+      }catch(e){}
       if(raw===_cachedPrevRaw)return;
       const curScore=stateRichness(state);
       let prev=_cachedPrevRaw,prevScore=_cachedPrevScore;
@@ -1517,7 +1636,7 @@
         const hit=(data.results||[]).find(h=>(h.media_type==='movie'||h.media_type==='tv')&&normalizeTitleKey(h.title||h.name)===normalizeTitleKey(item.title))||(data.results||[])[0];
         if(hit){item.tmdbId=hit.id;applyTmdbTypeData(item,hit);changed=true;if(!item.synopsis&&hit.overview){item.synopsis=hit.overview;changed=true;}if(!item.poster&&hit.poster_path){item.poster=`https://image.tmdb.org/t/p/w300${hit.poster_path}`;changed=true;}}
       }
-      if(item.tmdbId&&(!item.synopsis||item.runtime===undefined||!item.keywords||!item.typeVerifiedAt||!item.creatorsDetailed||(Number(item.rating)>0&&!item.abandoned&&!hasExplicitManualSeasons(item)&&(!item.allCaughtUp||!Number(item.caughtUpSeason))&&(itemMediaType(item)==='tv'||item.type==='tv'||item.type==='anime')))){
+      if(item.tmdbId&&((!item.synopsis&&!item._compact)||item.runtime===undefined||!item.keywords||!item.typeVerifiedAt||!item.creatorsDetailed||(Number(item.rating)>0&&!item.abandoned&&!hasExplicitManualSeasons(item)&&(!item.allCaughtUp||!Number(item.caughtUpSeason))&&(itemMediaType(item)==='tv'||item.type==='tv'||item.type==='anime')))){
         let ep=itemMediaType(item)||(item.type==='movie'?'movie':'tv');
         let res=await fetch(`https://api.themoviedb.org/3/${ep}/${item.tmdbId}?api_key=${state.tmdbKey}&language=fr-FR&append_to_response=keywords,${ep==='tv'?'aggregate_credits':'credits'}`);
         if(!res.ok&&item.type==='anime'){
@@ -1558,7 +1677,7 @@
   }
   async function enrichList(items,onDone){
     if(enriching) return;
-    const todo=(items||[]).filter(it=>it&&(!it.synopsis||it.runtime===undefined||!it.keywords||!it.typeVerifiedAt||(it.rating&&!it.creatorsDetailed)||needsPlatformCheck(it)||(isRatedTvWork(it)&&!it.abandoned&&!hasExplicitManualSeasons(it)&&(!it.allCaughtUp||!Number(it.caughtUpSeason))))&&!enrichAttempted.has(normalizeTitleKey(it.title))).slice(0,24);
+    const todo=(items||[]).filter(it=>it&&((!it.synopsis&&!it._compact)||it.runtime===undefined||!it.keywords||!it.typeVerifiedAt||(it.rating&&!it.creatorsDetailed)||needsPlatformCheck(it)||(isRatedTvWork(it)&&!it.abandoned&&!hasExplicitManualSeasons(it)&&(!it.allCaughtUp||!Number(it.caughtUpSeason))))&&!enrichAttempted.has(normalizeTitleKey(it.title))).slice(0,24);
     if(!todo.length) return;
     enriching=true; let changed=false;
     try{
@@ -2218,7 +2337,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
 
 === CONSIGNES POUR LE LOT DE 35 RÉSULTATS ===
 1. Fais-moi d'abord une analyse concise de mon profil critique.
-2. Termine IMPÉRATIVEMENT par un bloc \`\`\`json contenant un objet valide avec exactement **35 recommandations** (ex: 18 films, 14 séries, 3 animés — mix de nouveautés 2025-2026, valeurs sûres et pépites méconnues).
+2. Termine IMPÉRATIVEMENT par un bloc \`\`\`json contenant un objet valide avec exactement **35 recommandations** (mix de nouveautés 2025-2026, valeurs sûres et pépites méconnues ; animés asiatiques : ${state.animeMode!=='normal'?'RARE, plafond 10 % du lot soit 3 maximum, le plus souvent 1 ou 2 vraies pépites — Disney/Pixar et Arcane ne comptent pas dans ce plafond':'dosage classique, environ 3 sur 35'}).
 3. Garde chaque champ "reason" percutant et concis (1 à 2 phrases max, ~130 caractères) pour que les 35 fiches tiennent intégralement sans coupure.
 4. "synopsis" obligatoire : 2-3 phrases factuelles sur l'histoire, sans spoiler.
 5. "matchPoints" obligatoire : au moins 2 correspondances concrètes et vérifiables (même créateur/acteur, thème, ton, structure, univers). INTERDIT de justifier par un seul mot-clé qualité générique (belles images, belle écriture, émotion...) ou par un parallèle hasardeux. Sans parallèle solide, écris honnêtement "découverte" et la raison factuelle (nouveauté acclamée, acteur idol...).
@@ -2501,7 +2620,8 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       prelim.sort((a,b)=>b._preScore-a._preScore);
       const preByType={movie:[],tv:[],anime:[]};
       prelim.forEach(r=>{(preByType[r.type]||preByType.movie).push(r);});
-      const list=[...preByType.movie.slice(0,18),...preByType.tv.slice(0,15),...preByType.anime.slice(0,12)];
+      const animeRare=state.animeMode!=='normal';
+      const list=[...preByType.movie.slice(0,18),...preByType.tv.slice(0,15),...preByType.anime.slice(0,animeRare?4:12)];
       // Enrichissement : mots-clés, créateurs, plateformes FR
       for(let i=0;i<list.length;i+=6){
         await Promise.all(list.slice(i,i+6).map(it=>enrichItem(it).catch(()=>false)));
@@ -2530,10 +2650,14 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       const byType={movie:[],tv:[],anime:[]};
       eligible.forEach(r=>{(byType[r.type]||byType.movie).push(r);});
       const picked=[];
-      const quotas={movie:9,tv:7,anime:4};
+      const quotas=state.animeMode!=='normal'?{movie:11,tv:7,anime:2}:{movie:9,tv:7,anime:4};
       Object.keys(quotas).forEach(t=>{picked.push(...byType[t].splice(0,quotas[t]));});
       const rest=[...byType.movie,...byType.tv,...byType.anime].sort((a,b)=>b.score-a.score);
-      while(picked.length<target&&rest.length) picked.push(rest.shift());
+      while(picked.length<target&&rest.length){
+        const next=rest.shift();
+        if(state.animeMode!=='normal'&&next.type==='anime'&&picked.filter(r=>r.type==='anime').length>=2)continue;
+        picked.push(next);
+      }
       const added=dedupeWorks(picked).filter(r=>!isHandled(r)&&!isActive(r)).slice(0,target);
       if(!added.length){
         showToast(state.onlyMyPlatforms
@@ -3561,6 +3685,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
 
   function filterWorks(type, btn) {
     activeWorkFilter = type;
+    worksShownCount=40;
     if (btn && btn.parentElement) {
       btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
       btn.classList.add('active');
@@ -3587,6 +3712,8 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     if(rated) rated.textContent=counts.all;
     return counts;
   }
+  let worksShownCount=40;
+  function showMoreWorks(){worksShownCount+=60;renderWorks();}
   function renderWorks() {
     const list = document.getElementById('worksList');
     if (!list) return;
@@ -3603,33 +3730,34 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       </div>`;
       return;
     }
-
-    list.innerHTML = filtered.map((w,idx) => {
-      const meta=[luxType(w),w.year].filter(Boolean).map(esc).join(' · ');
+    // Affichage texte léger (24/12/2026) : une fois notée, l'affiche
+    // n'est plus nécessaire dans la liste ; elle reste sur la fiche
+    // détail au tap. Rendu progressif pour ne pas dessiner 309 cartes.
+    const shown=filtered.slice(0,worksShownCount);
+    list.innerHTML = shown.map(w => {
+      const meta=[luxType(w),w.year,genreLabel(w)].filter(Boolean).map(esc).join(' · ');
       const tags=[
-        w.abandoned?'<span class="neg">Abandonnée</span>':'',
-        (isRatedTvWork(w)&&!w.abandoned&&!hasExplicitManualSeasons(w))?`<span>📺 Tout vu${w.caughtUpSeason?` (S1–S${w.caughtUpSeason})`:''}</span>`:((itemMediaType(w)==='tv'&&w.watchedSeasons&&w.watchedSeasons.length)?`<span>Saisons ${esc(w.watchedSeasons.join(', '))}</span>`:'') ,
-        ...(w.posTags||[]).map(t=>`<span class="pos">${esc(t)}</span>`),
-        ...(w.negTags||[]).map(t=>`<span class="neg">${esc(t)}</span>`)
-      ].filter(Boolean).join('');
+        w.abandoned?'Abandonnée':'',
+        (isRatedTvWork(w)&&!w.abandoned&&!hasExplicitManualSeasons(w))?`📺 Tout vu${w.caughtUpSeason?` (S1–S${w.caughtUpSeason})`:''}`:((itemMediaType(w)==='tv'&&w.watchedSeasons&&w.watchedSeasons.length)?`Saisons ${esc(w.watchedSeasons.join(', '))}`:''),
+        ...(w.posTags||[]),
+        ...(w.negTags||[]).map(t=>'✕ '+t)
+      ].filter(Boolean).join(' · ');
       return `
-      <article class="lux-card" style="animation-delay:${Math.min(idx,8)*45}ms${w.abandoned?';border-color:rgba(239,68,68,.35)':''}">
-        ${luxHero(w,platformBadge(w),`${esc(w.rating)}/10`,meta,`openDetailFromWork(${w.id})`,true)}
-        <div class="lux-body">
-          ${typeBadge(w)}
-          ${genreLabel(w)?`<div class="lux-genre">${esc(genreLabel(w))}</div>`:''}
-          ${w.synopsis?synopsisHtml(w):''}
-          ${tags?`<div class="lux-tags">${tags}</div>`:''}
-          ${w.note?`<div class="lux-note">« ${esc(w.note)} »</div>`:''}
-          <div class="lux-actions">
-            <button class="lux-act primary" onclick="openEditWork(${w.id})">Éditer</button>
-            <button class="lux-act secondary" onclick="deleteWork(${w.id})">Supprimer</button>
-          </div>
+      <article class="work-row" onclick="openDetailFromWork(${w.id})" role="button" aria-label="Voir la fiche de ${esc(w.title||'')}">
+        <div class="work-row-main">
+          <div class="work-row-title">${esc(w.title||'')}</div>
+          ${meta?`<div class="work-row-meta">${meta}</div>`:''}
+          ${tags?`<div class="work-row-tags">${esc(tags)}</div>`:''}
+          ${w.note?`<div class="work-row-note">« ${esc(w.note)} »</div>`:''}
+        </div>
+        <div class="work-row-rating">${esc(w.rating)}/10</div>
+        <div class="work-row-actions">
+          <button class="lux-act secondary" onclick="event.stopPropagation();openEditWork(${w.id})">Éditer</button>
+          <button class="lux-act secondary" onclick="event.stopPropagation();deleteWork(${w.id})">Supprimer</button>
         </div>
       </article>`;
-    }).join('');
-    // Reclasse progressivement les anciennes notes dont le type avait été
-    // déduit sans genre/langue TMDB, puis sauvegarde la correction.
+    }).join('')
+    + (filtered.length>shown.length?`<button class="btn-secondary" onclick="showMoreWorks()">Afficher plus (${shown.length} / ${filtered.length})</button>`:'');
     enrichList(state.works, ()=>{saveState();renderWorks();});
   }
 
@@ -4941,11 +5069,11 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     if(_learnedCache&&_learnedEpoch===_adnEpoch)return _learnedCache;
     const raw={}; ADN_THEMES.forEach(t=>raw[t.id]=0);
     (state.works||[]).forEach(w=>{
-      const txt=adnThemeText(w); let delta=((Number(w.rating)||6)-6.5)/3.5;
+      const txt=Array.isArray(w._th)?null:adnThemeText(w); let delta=((Number(w.rating)||6)-6.5)/3.5;
       if(w.abandoned)delta-=0.8;
       const mult=(w.rewatchCount||0)>=2?1.5:(w.rewatchCount||0)===1?1.25:1;
       if(normalizeTitleKey(w.title)==='arcane')delta=Math.max(delta,1);
-      ADN_THEMES.forEach(t=>{if(t.re.test(txt))raw[t.id]+=delta*mult;});
+      ADN_THEMES.forEach(t=>{if(Array.isArray(w._th)?w._th.includes(t.id):t.re.test(txt))raw[t.id]+=delta*mult;});
     });
     const adj={};
     ADN_THEMES.forEach(t=>{
@@ -5031,7 +5159,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     const genreIds=itemGenreIds(item);
     // --- Moteur : thèmes fins + confirmations genre, plafonds famille ---
     const learned=learnedThemeAdjust(); const present={};
-    ADN_THEMES.forEach(t=>{if(t.re.test(txt))present[t.id]=true;});
+    ADN_THEMES.forEach(t=>{if(t.re.test(txt)||(Array.isArray(item._th)&&item._th.includes(t.id)))present[t.id]=true;});
     // Une confirmation genre n'est allouée qu'à une seule famille :
     // celle qui en tire le plus, à égalité la première dans la hiérarchie.
     const confBy={}; const usedGenres=new Set();
@@ -5039,7 +5167,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       if(!present[t.id]||!t.conf)return;
       const g=t.genres.find(gid=>genreIds.includes(gid)&&!usedGenres.has(gid));
       if(g===undefined)return;
-      if(t.id==='animaux'&&!/famille|conte|doux|nature|animal|pixar|disney|enfant/.test(txt))return;
+      if(t.id==='animaux'&&!/famille|conte|doux|nature|animal|pixar|disney|enfant/.test(txt)&&!item._animConf)return;
       usedGenres.add(g); confBy[t.id]=t.conf;
     });
     // Cumul décroissant des thèmes, comme pour les acteurs : chaque
@@ -5208,8 +5336,8 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     itemGenreIds(item).forEach(g=>f.set('g:'+g,1.2));
     itemCreatorsDetailed(item).forEach(c=>f.set('cr:'+normalizeTitleKey(c.name),4));
     (item.actors||[]).forEach(a=>{if(a)f.set('ac:'+normalizeTitleKey(a),2);});
-    const t=v2Text(item);
-    V2_THEMES.forEach(([name,re])=>{if(re.test(t))f.set('th:'+name,2);});
+    if(Array.isArray(item._v2th)){item._v2th.forEach(name=>f.set('th:'+name,2));}
+    else{const t=v2Text(item);V2_THEMES.forEach(([name,re])=>{if(re.test(t))f.set('th:'+name,2);});}
     const type=normalizeItemType({...item}).type;
     if(type)f.set('type:'+type,0.4);
     if(item.year)f.set('dec:'+String(item.year).slice(0,3),0.3);
@@ -5643,7 +5771,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   // reste ancienne, BANDEAU VISIBLE avec bouton de rechargement forcé.
   // Jamais de rechargement pendant une notation en cours : le bandeau
   // attend, les données locales ne sont jamais touchées.
-  const APP_VERSION='2026-12-22.27';
+  const APP_VERSION='2026-12-24.28';
   let appVersionCheckAt=0;
   let pendingAppVersion='';
   function versionNumber(v){
@@ -5719,6 +5847,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     try { updatePlatformScope('catalog',null,0,0); updatePlatformScope('rec',null,0,0); } catch (e) {}
     try { updateHeaderStats(); } catch (e) {}
     try { renderPlatforms(); } catch (e) {}
+    try { syncAnimeModeSelect(); } catch (e) {}
     // Anti-lag (22/12/2026) : au démarrage, seul l'onglet actif
     // (Pour Toi, via refreshForYou) est rendu. Mes notes (300+ cartes),
     // De côté, Casting et Réglages se rendent à leur ouverture
