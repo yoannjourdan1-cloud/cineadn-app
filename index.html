@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CinéADN" />
-  <meta name="cineadn-version" content="2026-12-24.28" />
+  <meta name="cineadn-version" content="2026-12-26.30" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>CinéADN • Mon Radar IA</title>
@@ -644,7 +644,7 @@
     <div class="brand-logo">🎬</div>
     <div>
       <h1>CinéADN</h1>
-      <span id="headerStats">0 notée • 0 de côté • 0 talent</span> <span class="app-version-tag">· v2026-12-26.29</span>
+      <span id="headerStats">0 notée • 0 de côté • 0 talent</span> <span class="app-version-tag">· v2026-12-26.30</span>
     </div>
   </div>
   <div class="header-actions">
@@ -813,7 +813,7 @@
         <button class="btn-primary" style="flex:2; margin-top:0;" onclick="syncFromPistache(true)">Synchroniser maintenant</button>
       </div>
       <div class="section-sub" id="pistacheSyncStatus" style="margin-top:8px;"></div>
-      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-24.28 · les nouvelles versions sont vérifiées une fois par jour.</div>
+      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-26.30 · les nouvelles versions sont vérifiées une fois par jour.</div>
     </div>
 
     <div class="card" style="border-color:rgba(139,92,246,0.4);">
@@ -860,6 +860,7 @@
       <button class="btn-secondary" onclick="exportBackup()">Télécharger une sauvegarde</button>
       <button class="btn-secondary" onclick="document.getElementById('restoreFile').click()">Restaurer une sauvegarde</button>
       <div class="section-sub" id="localCopiesInfo" style="margin-top:10px;">Copies locales sur ce téléphone : vérification…</div>
+      <div class="section-sub" id="saveDiagnosticInfo" style="margin-top:8px;white-space:pre-line;">Diagnostic sauvegarde : vérification…</div>
       <button class="btn-secondary" onclick="restoreRichestLocalCopy()">Restaurer la copie locale la plus complète</button>
       <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="importBackup(event)" />
     </div>
@@ -1326,49 +1327,114 @@
     if(el)el.value=(state.animeMode==='normal')?'normal':'rare';
   }
 
+  // v30 (26/12/2026) : correction racine sauvegarde bloquée / 0 affiché.
+  // - Migration des copies AVANT toute sauvegarde init.
+  // - Libération complète de l'espace avant écriture si quota.
+  // - Garde-fou : fusion automatique copie riche + réessai, jamais toast mort.
+  // - Version précédente en IndexedDB (hors plafond localStorage),
+  //   repli localStorage si IndexedDB indisponible.
+  // - Diagnostic persistant (pas un toast fugace).
+  let _saveDiagnostic={status:'en attente',reason:'',at:'',works:0,unseen:0,currentSize:0,previousSize:0,quota:''};
+  function setSaveDiagnostic(status,reason){
+    _saveDiagnostic={status,reason:reason||'',at:new Date().toISOString(),works:(state.works||[]).length,unseen:(state.unseen||[]).length,
+      currentSize:(()=>{try{return (localStorage.getItem(CINEADN_CURRENT_KEY)||'').length;}catch(e){return 0;}})(),
+      previousSize:(()=>{try{return (localStorage.getItem(CINEADN_PREVIOUS_KEY)||'').length;}catch(e){return 0;}})(),quota:_saveDiagnostic.quota||''};
+    try{localStorage.setItem('cineadn_state_meta',JSON.stringify({..._saveDiagnostic,version:'v2026-12-26.30'}));}catch(e){}
+    try{refreshSaveDiagnostic();}catch(e){}
+    if(status==='échec'){try{const b=document.getElementById('updateBanner');if(b){b.innerHTML='⚠️ <strong>Sauvegarde locale en échec</strong> — '+esc(reason||'')+' Tes notes en mémoire : '+_saveDiagnostic.works+' notée(s). Exporte une sauvegarde dans Réglages.';b.classList.add('show');}}catch(e){}}
+  }
+  function refreshSaveDiagnostic(){
+    const el=document.getElementById('saveDiagnosticInfo');if(!el)return;
+    el.textContent='Diagnostic sauvegarde v30 : '+_saveDiagnostic.status+(_saveDiagnostic.reason?' — '+_saveDiagnostic.reason:'')+'\nMémoire : '+_saveDiagnostic.works+' notée(s), '+_saveDiagnostic.unseen+' de côté · Version en cours : '+_saveDiagnostic.currentSize+' caractères · Précédente locale : '+_saveDiagnostic.previousSize+' caractères'+(_saveDiagnostic.quota?'\n'+_saveDiagnostic.quota:'')+(_saveDiagnostic.at?'\nDernier essai : '+_saveDiagnostic.at:'');
+    if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{_saveDiagnostic.quota='Stockage navigateur estimé : '+Math.round((e.usage||0)/1024)+' Ko utilisés / '+Math.round((e.quota||0)/1024/1024)+' Mo autorisés';const el2=document.getElementById('saveDiagnosticInfo');if(el2&&!el2.textContent.includes('Stockage navigateur'))el2.textContent+='\n'+_saveDiagnostic.quota;}).catch(()=>{});
+  }
+  function freeLocalSpace(keepPrevious){
+    const keep=new Set([CINEADN_CURRENT_KEY,'cineadn_state_meta',PISTACHE_BACKUP_CONFIG_KEY,'cineadn_tonight_open','cineadn_update_last_check','cineadn_backfill_last']);
+    if(keepPrevious)keep.add(CINEADN_PREVIOUS_KEY);
+    try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);
+      if(k&&k.toLowerCase().includes('cineadn')&&!keep.has(k))localStorage.removeItem(k);}}catch(e){}
+  }
+  function idbPrevious(op,value){
+    return new Promise(resolve=>{
+      try{
+        if(!window.indexedDB)return resolve(null);
+        const req=indexedDB.open('cineadn-db',1);
+        req.onupgradeneeded=()=>{try{req.result.createObjectStore('kv');}catch(e){}};
+        req.onerror=()=>resolve(null);
+        req.onsuccess=()=>{
+          try{
+            const db=req.result,tx=db.transaction('kv',op==='put'?'readwrite':'readonly'),store=tx.objectStore('kv');
+            const r=op==='put'?store.put(value,'previous'):store.get('previous');
+            r.onsuccess=()=>resolve(op==='put'?true:(r.result||null));
+            r.onerror=()=>resolve(null);
+          }catch(e){resolve(null);}
+        };
+      }catch(e){resolve(null);}
+    });
+  }
+  async function recoverPreviousFromIndexedDB(){
+    const raw=await idbPrevious('get');
+    const o=parseStateCandidate(typeof raw==='string'?raw:'');
+    if(o&&(o.works||[]).length>(state.works||[]).length){
+      state=loadSafeStateFrom(mergeStates(state,o));normalizeStateTypes();
+      try{updateHeaderStats();refreshForYou(false);refreshLocalCopiesInfo();}catch(e){}
+      _savePending=true;flushSaveState();
+    }
+  }
+  function migrateLocalCopiesBeforeSave(){
+    // Fusion déjà faite par loadSafeState. Ici, avant init/saveState :
+    // libérer les anciennes copies fusionnées, écrire en cours, puis
+    // précédente en IndexedDB, repli local après libération.
+    try{
+      const hasLegacy=CINEADN_LEGACY_KEYS.some(k=>{try{return !!localStorage.getItem(k);}catch(e){return false;}});
+      if(hasLegacy||(state.works||[]).length){_savePending=true;flushSaveState();}
+    }catch(e){}
+  }
+
   function flushSaveState(){
     if(_saveTimer){clearTimeout(_saveTimer);_saveTimer=null;}
     if(!_savePending)return;
     _savePending=false;
     let raw;
-    try{raw=JSON.stringify(compactStateForStorage(state));}catch(e){return;}
-    if(raw===_cachedPrevRaw)return;
-    const curScore=stateRichness(state);
-    let prevRaw=null,prevScore=-1;
-    try{prevRaw=localStorage.getItem(CINEADN_CURRENT_KEY);
-      const po=parseStateCandidate(prevRaw);prevScore=po?stateRichness(po):-1;}catch(e){}
-    // Garde-fou : un état en mémoire quasi vide n'écrase jamais un
-    // état principal riche.
-    if(prevScore>0&&curScore<prevScore*0.5&&(state.works||[]).length<10){
-      if(!saveErrorShown){saveErrorShown=true;setTimeout(()=>showToast('⚠️ Sauvegarde bloquée : tes notes locales sont protégées, exporte une sauvegarde dans Réglages.'),50);}
-      return;
-    }
+    try{raw=JSON.stringify(compactStateForStorage(state));}catch(e){setSaveDiagnostic('échec','sérialisation impossible');return;}
+    if(raw===_cachedPrevRaw){setSaveDiagnostic('OK','déjà à jour');return;}
     const writeIsolated=(key,value)=>{try{localStorage.setItem(key,value);return true;}catch(e){return false;}};
-    // 1) Version en cours d'abord, écriture isolée.
+    // Garde-fou v30 : état mémoire pauvre + copie riche => fusion auto + réessai.
+    let richest=richestStoredState();
+    if(richest.state&&richest.score>0&&stateRichness(state)<richest.score*0.5&&(state.works||[]).length<10){
+      state=loadSafeStateFrom(mergeStates(state,richest.state));
+      try{normalizeStateTypes();updateHeaderStats();}catch(e){}
+      try{raw=JSON.stringify(compactStateForStorage(state));}catch(e){}
+      setSaveDiagnostic('récupération','copie riche fusionnée automatiquement : '+(state.works||[]).length+' notée(s)');
+      if((state.works||[]).length<10){setSaveDiagnostic('échec','état toujours quasi vide après fusion, écriture refusée pour protéger les notes');return;}
+    }
+    let prevRaw=null;try{prevRaw=localStorage.getItem(CINEADN_CURRENT_KEY);}catch(e){}
+    const prevObj=parseStateCandidate(prevRaw);
+    // 1) Libérer TOUT l'espace non essentiel AVANT d'écrire si besoin,
+    //    puis version en cours. Anciennes copies déjà fusionnées.
     let okCurrent=writeIsolated(CINEADN_CURRENT_KEY,raw);
-    if(!okCurrent){
-      // Quota plein : les anciennes copies ont déjà été fusionnées au
-      // chargement, on libère leur place puis on réessaie une fois.
-      CINEADN_LEGACY_KEYS.forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
-      okCurrent=writeIsolated(CINEADN_CURRENT_KEY,raw);
-    }
-    if(!okCurrent){
-      if(!saveErrorShown){saveErrorShown=true;setTimeout(()=>showToast('⚠️ Sauvegarde locale impossible : exporte une sauvegarde dans Réglages.'),50);}
-      return;
-    }
-    _cachedPrevRaw=raw;_cachedPrevScore=curScore;
-    // 2) Version précédente : l'ancien état principal, s'il diffère.
-    let okPrevious=true;
-    if(prevRaw&&prevRaw!==raw&&prevScore>0)okPrevious=writeIsolated(CINEADN_PREVIOUS_KEY,prevRaw);
-    else if(!localStorage.getItem(CINEADN_PREVIOUS_KEY))okPrevious=writeIsolated(CINEADN_PREVIOUS_KEY,raw);
-    // 3) Deux copies vérifiées : suppression des anciennes copies.
-    if(okCurrent&&okPrevious){
-      CINEADN_LEGACY_KEYS.forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
-      try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);
-        if(k&&k.toLowerCase().includes('cineadn_state')&&k!==CINEADN_CURRENT_KEY&&k!==CINEADN_PREVIOUS_KEY&&k!=='cineadn_state_meta')localStorage.removeItem(k);}}catch(e){}
-    }
-    writeIsolated('cineadn_state_meta',JSON.stringify({savedAt:new Date().toISOString(),works:(state.works||[]).length,version:'v2026-12-26.29'}));
+    if(!okCurrent){freeLocalSpace(false);okCurrent=writeIsolated(CINEADN_CURRENT_KEY,raw);}
+    if(!okCurrent){freeLocalSpace(false);try{localStorage.removeItem(CINEADN_PREVIOUS_KEY);}catch(e){}okCurrent=writeIsolated(CINEADN_CURRENT_KEY,raw);}
+    if(!okCurrent){setSaveDiagnostic('échec','quota localStorage plein malgré libération complète');return;}
+    _cachedPrevRaw=raw;_cachedPrevScore=stateRichness(state);
+    // 2) Version précédente : IndexedDB d'abord (hors quota), repli local
+    //    après libération complète + réessai. Jamais d'échec silencieux.
+    const previousRaw=(prevRaw&&prevRaw!==raw&&prevObj&&(prevObj.works||[]).length)?prevRaw:raw;
+    freeLocalSpace(false); // anciennes copies fusionnées : libération systématique, pas seulement si quota
+    idbPrevious('put',previousRaw).then(okIdb=>{
+      if(okIdb){
+        try{localStorage.removeItem(CINEADN_PREVIOUS_KEY);}catch(e){}
+        freeLocalSpace(false);
+        setSaveDiagnostic('OK','version en cours locale + précédente IndexedDB');
+      }else{
+        let okPrev=writeIsolated(CINEADN_PREVIOUS_KEY,previousRaw);
+        if(!okPrev){freeLocalSpace(false);okPrev=writeIsolated(CINEADN_PREVIOUS_KEY,previousRaw);}
+        setSaveDiagnostic(okPrev?'OK':'échec',okPrev?'version en cours + précédente locales':'précédente impossible, version en cours sauvée');
+      }
+      try{refreshLocalCopiesInfo();refreshSaveDiagnostic();}catch(e){}
+    });
     state.lastAutoBackupAt=new Date().toISOString();
+    setSaveDiagnostic('OK','version en cours sauvée, précédente en cours');
     try{refreshLocalCopiesInfo();}catch(e){}
   }
   let _adnEpoch=0;
@@ -4465,7 +4531,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     });
     return rows.join(' · ');
   }
-  function refreshLocalCopiesInfo(){const el=document.getElementById('localCopiesInfo');if(el)el.textContent='Copies locales sur ce téléphone : '+localCopiesSummary()+'.';}
+  function refreshLocalCopiesInfo(){const el=document.getElementById('localCopiesInfo');if(el)el.textContent='Copies locales sur ce téléphone : '+localCopiesSummary()+' · Version précédente aussi en IndexedDB (v30).';try{refreshSaveDiagnostic();}catch(e){}}
   function restoreRichestLocalCopy(){
     const richest=richestStoredState();
     if(!richest.state||richest.score<=0){showToast('Aucune copie locale exploitable trouvée sur ce téléphone.');return;}
@@ -5839,7 +5905,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   // reste ancienne, BANDEAU VISIBLE avec bouton de rechargement forcé.
   // Jamais de rechargement pendant une notation en cours : le bandeau
   // attend, les données locales ne sont jamais touchées.
-  const APP_VERSION='2026-12-24.28';
+  const APP_VERSION='2026-12-26.30';
   let appVersionCheckAt=0;
   let pendingAppVersion='';
   function versionNumber(v){
@@ -5957,7 +6023,9 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
     window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
   }
+  migrateLocalCopiesBeforeSave();
   init();
+  recoverPreviousFromIndexedDB();
 </script>
 </body>
 </html>
