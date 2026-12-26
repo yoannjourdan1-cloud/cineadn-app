@@ -644,7 +644,7 @@
     <div class="brand-logo">🎬</div>
     <div>
       <h1>CinéADN</h1>
-      <span id="headerStats">0 notée • 0 de côté • 0 talent</span> <span class="app-version-tag">· v2026-12-24.28</span>
+      <span id="headerStats">0 notée • 0 de côté • 0 talent</span> <span class="app-version-tag">· v2026-12-26.29</span>
     </div>
   </div>
   <div class="header-actions">
@@ -668,7 +668,6 @@
         <button class="choice" onclick="setTonight('format','movie',this)">Film</button><button class="choice" onclick="setTonight('format','tv',this)">Série</button><button class="choice" onclick="setTonight('format','anime',this)">Animé</button><button class="choice active" onclick="setTonight('format','any',this)">Peu importe</button></div>
       <button class="btn-primary" onclick="renderTonight()">Trouver mes 3 choix</button><div id="tonightResults" class="tonight-grid"></div></div></div>
     <div class="home-quick-row" aria-label="Accès rapides notation">
-      <button class="home-quick-btn express" onclick="openExpressFromHome()"><span>⚡ Notation express</span><span class="hq-sub">Notes flash · 5 secondes par titre</span></button>
       <button class="home-quick-btn" onclick="openMyWorksTab()"><span>🎞️ Mes notes (<span id="countRatedHome">0</span>)</span><span class="hq-sub">Tes œuvres déjà notées</span></button>
     </div>
     <div class="new-flow"><button class="new-flow-btn" id="newFlowBtn" onclick="generateNewProposalFlow()"><span class="nf-title">↻ Nouveau flot de propositions</span><span class="nf-sub">Une vingtaine de titres en plus, sans toucher aux actuelles</span><span class="nf-go" id="newFlowLabel">Générer</span></button></div>
@@ -716,7 +715,6 @@
       <button class="pill" id="mode-btn-unseen" onclick="setCollectionMode('unseen', this)">De côté (<span id="countUnseen">0</span>)</button>
       <button class="pill" id="mode-btn-seasons" onclick="setCollectionMode('seasons', this)">Nouvelles saisons (<span id="countSeasonsAlerts">0</span>)</button>
     </div>
-    <button class="home-quick-btn express" id="notesExpressBtn" style="width:100%;margin:2px 0 14px" onclick="openExpressFromHome()"><span>⚡ Notation express</span><span class="hq-sub">Notes flash · 5 secondes par titre, la note seule suffit</span></button>
 
     <div id="catalogView">
       <div class="search-box" style="margin-bottom:10px;">
@@ -1043,30 +1041,87 @@
   // toute autre clé locale contenant des œuvres ; si une copie est
   // nettement plus riche que l'état principal, on la restaure.
   let recoveredFromBackupInfo=null;
+  // v29 (26/12/2026, validé par Yo) : DEUX copies locales seulement,
+  // la version en cours + la version précédente. Toutes les anciennes
+  // copies (backup, richest, precompact…) sont fusionnées au premier
+  // chargement puis supprimées après écriture vérifiée des deux copies.
+  const CINEADN_CURRENT_KEY='cineadn_state';
+  const CINEADN_PREVIOUS_KEY='cineadn_state_previous';
+  const CINEADN_LEGACY_KEYS=['cineadn_state_backup','cineadn_state_richest','cineadn_state_precompact_v28'];
   function stateRichness(o){
     if(!o||typeof o!=='object')return -1;
-    const works=Array.isArray(o.works)?o.works.length:0;
-    const unseen=Array.isArray(o.unseen)?o.unseen.length:0;
-    const actors=Array.isArray(o.actors)?o.actors.length:0;
-    const rated=Object.keys(o.actorRatings||{}).length+Object.keys(o.directorRatings||{}).length;
-    return works*10+unseen*4+actors*2+rated;
+    const n=k=>Array.isArray(o[k])?o[k].length:0;
+    const works=Array.isArray(o.works)?o.works:[];
+    const complete=works.reduce((a,w)=>a+((w.posTags&&w.posTags.length)?1:0)+((w.comment||w.note)?1:0)+((w.cast&&w.cast.length)||(w.actors&&w.actors.length)?1:0),0);
+    return n('works')*100+n('unseen')*40+n('actors')*20+complete
+      +(Object.keys(o.actorRatings||{}).length+Object.keys(o.directorRatings||{}).length)*10
+      +n('refusals')*5+n('excludedTitles')*5+n('dismissed')*3+n('notSeenTitles')*3+n('snoozed')*3
+      +n('aiRecommendations')+n('smartRecommendations');
   }
   function parseStateCandidate(raw){
     if(!raw||typeof raw!=='string'||raw.length<2)return null;
     try{const o=JSON.parse(raw);return (o&&typeof o==='object'&&(Array.isArray(o.works)||Array.isArray(o.unseen)))?o:null;}catch(e){return null;}
   }
+  function storedStateCandidates(){
+    const keys=[CINEADN_CURRENT_KEY,CINEADN_PREVIOUS_KEY,...CINEADN_LEGACY_KEYS];
+    try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
+      if(k&&k.toLowerCase().includes('cineadn')&&!keys.includes(k)&&!/config|meta/i.test(k))keys.push(k);}}catch(e){}
+    const out=[];
+    keys.forEach(k=>{let raw=null;try{raw=localStorage.getItem(k);}catch(e){}
+      const o=parseStateCandidate(raw);if(o)out.push({key:k,state:o,score:stateRichness(o),size:raw?raw.length:0});});
+    return out;
+  }
   function richestStoredState(){
-    let best=null,bestScore=-1,bestKey='';
-    const keys=['cineadn_state','cineadn_state_backup','cineadn_state_richest'];
-    try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.toLowerCase().includes('cineadn')&&!keys.includes(k))keys.push(k);}}catch(e){}
-    keys.forEach(k=>{
-      let raw=null;try{raw=localStorage.getItem(k);}catch(e){}
-      const o=parseStateCandidate(raw);
-      if(!o)return;
-      const score=stateRichness(o);
-      if(score>bestScore){best=o;bestScore=score;bestKey=k;}
-    });
-    return {state:best,score:bestScore,key:bestKey};
+    const c=storedStateCandidates().sort((a,b)=>b.score-a.score)[0];
+    return c?{state:c.state,score:c.score,key:c.key}:{state:null,score:-1,key:''};
+  }
+  function cineadnNormTitle(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
+  function cineadnItemId(it){
+    if(!it||typeof it!=='object')return '';
+    const tmdb=it.tmdbId||it.tmdb_id||it.id;
+    if(tmdb&&/^\d+$/.test(String(tmdb)))return 'tmdb:'+(it.mediaType||it.media_type||it.type||'')+':'+tmdb;
+    const title=cineadnNormTitle(it.title||it.name||it.originalTitle||'');
+    return title?('title:'+title+':'+(it.year||it.releaseYear||'')):'';
+  }
+  function cineadnCompleteness(w){if(!w)return -1;let n=0;
+    ['rating','score','comment','note','poster','synopsis','overview'].forEach(k=>{if(w[k])n+=2;});
+    ['posTags','negTags','cast','actors','creators','creatorsDetailed','genres','platforms','keywords'].forEach(k=>{if(Array.isArray(w[k]))n+=w[k].length;});
+    return n;}
+  function mergeWorkPair(a,b){
+    const base=cineadnCompleteness(b)>cineadnCompleteness(a)?{...a,...b}:{...b,...a};
+    ['posTags','negTags','cast','actors','creators','keywords','platforms'].forEach(k=>{
+      const u=[...(Array.isArray(a[k])?a[k]:[]),...(Array.isArray(b[k])?b[k]:[])];
+      if(u.length)base[k]=[...new Set(u.map(x=>typeof x==='string'?x:JSON.stringify(x)))].map(x=>{try{return JSON.parse(x);}catch(e){return x;}});});
+    if(!base.comment&&(a.comment||b.comment))base.comment=a.comment||b.comment;
+    if(!(base.rating||base.score)&&(a.rating||b.rating||a.score||b.score)){base.rating=a.rating||b.rating;base.score=a.score||b.score;}
+    return base;
+  }
+  function mergeStateArrays(a,b,key,mergePair){
+    const map=new Map();
+    [...(Array.isArray(a[key])?a[key]:[]),...(Array.isArray(b[key])?b[key]:[])].forEach(it=>{
+      const id=cineadnItemId(it)||('raw:'+JSON.stringify(it).slice(0,120));
+      if(!map.has(id))map.set(id,it);
+      else if(mergePair)map.set(id,mergePair(map.get(id),it));
+      else if(cineadnCompleteness(it)>cineadnCompleteness(map.get(id)))map.set(id,it);});
+    return [...map.values()];
+  }
+  // Fusion : jamais de perte silencieuse. a = état principal (prioritaire
+  // pour les réglages), b = copie à intégrer.
+  function mergeStates(a,b){
+    if(!a)return b; if(!b)return a;
+    const out={...b,...a};
+    out.works=mergeStateArrays(a,b,'works',mergeWorkPair);
+    const workIds=new Set(out.works.map(cineadnItemId));
+    out.unseen=mergeStateArrays(a,b,'unseen',mergeWorkPair).filter(it=>!workIds.has(cineadnItemId(it)));
+    ['aiRecommendations','smartRecommendations','dismissed','excludedTitles','notSeenTitles','snoozed','refusals','customTags','mutedSeasonIds'].forEach(k=>{out[k]=mergeStateArrays(a,b,k,null);});
+    const actors=new Map();
+    [...(b.actors||[]),...(a.actors||[])].forEach(x=>{if(!x||!x.name)return;const id=cineadnNormTitle(x.name);
+      const prev=actors.get(id);actors.set(id,prev?{...prev,...x,hearts:Math.max(prev.hearts||0,x.hearts||0)}:x);});
+    out.actors=[...actors.values()];
+    out.actorRatings={...(b.actorRatings||{}),...(a.actorRatings||{})};
+    out.directorRatings={...(b.directorRatings||{}),...(a.directorRatings||{})};
+    if(!out.tmdbKey)out.tmdbKey=b.tmdbKey;
+    return out;
   }
   function loadSafeState() {
     const defaultObj = {
@@ -1089,15 +1144,17 @@
       animeMode: "rare"
     };
     try {
-      const raw = localStorage.getItem('cineadn_state');
-      let parsed = parseStateCandidate(raw);
-      const richest = richestStoredState();
-      const mainScore = parsed ? stateRichness(parsed) : -1;
-      // Restauration automatique : une copie nettement plus riche que
-      // l'état principal (ex. 175 notées contre 0) gagne toujours.
-      if (richest.state && richest.score > mainScore + 20 && richest.key !== 'cineadn_state') {
-        recoveredFromBackupInfo = {key: richest.key, works: (richest.state.works||[]).length, unseen: (richest.state.unseen||[]).length};
-        parsed = richest.state;
+      const candidates = storedStateCandidates();
+      let parsed = (candidates.find(c=>c.key===CINEADN_CURRENT_KEY)||{}).state || null;
+      const mainWorks = parsed ? (parsed.works||[]).length : 0;
+      // Vraie correction du bug « 0 affiché » : on fusionne TOUTES les
+      // copies locales (en cours, précédente, anciennes) au chargement.
+      // Si une copie contient des notes, l'écran ne peut plus afficher 0.
+      candidates.filter(c=>c.key!==CINEADN_CURRENT_KEY)
+        .sort((x,y)=>y.score-x.score)
+        .forEach(c=>{ parsed = parsed ? mergeStates(parsed,c.state) : c.state; });
+      if (parsed && (parsed.works||[]).length > mainWorks) {
+        recoveredFromBackupInfo = {works:(parsed.works||[]).length, unseen:(parsed.unseen||[]).length, mergedFrom:candidates.length};
       }
       if (!parsed) return defaultObj;
       expandCompactState(parsed);
@@ -1123,11 +1180,16 @@
         animeMode: parsed.animeMode === 'normal' ? 'normal' : 'rare'
       };
     } catch (e) {
+      try{const r=richestStoredState();if(r.state&&(r.state.works||[]).length){
+        recoveredFromBackupInfo={works:(r.state.works||[]).length,unseen:(r.state.unseen||[]).length,mergedFrom:1};
+        const p=r.state;expandCompactState(p);
+        return {...defaultObj,...p,works:p.works||[],unseen:p.unseen||[],actors:p.actors||[]};}}catch(e2){}
       return defaultObj;
     }
   }
 
   let state = loadSafeState();
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});}catch(e){}
   try{ normalizeStateTypes(); state.dismissed=(state.dismissed||[]).filter(t=>normalizeTitleKey(typeof t==='string'?t:t&&t.title)!=='arcane'); state.excludedTitles=(state.excludedTitles||[]).filter(t=>normalizeTitleKey(t&&t.title)!=='arcane'&&normalizeTitleKey(t&&t.originalTitle)!=='arcane'); state.refusals=(state.refusals||[]).filter(t=>normalizeTitleKey(t&&t.title)!=='arcane'&&normalizeTitleKey(t&&t.originalTitle)!=='arcane');
     (state.works||[]).forEach(w=>{if(normalizeTitleKey(w.title)==='arcane'){w.negTags=(w.negTags||[]).filter(t=>!/visuel|arcane|style/i.test(t));w.posTags=[...new Set([...(w.posTags||[]),'Musique / BO','Claque visuelle'])];w.rewatchCount=Math.max(3,w.rewatchCount||0);}});
     Object.values(state.actorRatings||{}).forEach(r=>{if(r&&r.name&&!state.actors.some(a=>a.name.toLowerCase()===r.name.toLowerCase()))state.actors.push({id:r.id||('name-'+normalizeTitleKey(r.name)),name:r.name,photo:r.photo||'',hearts:r.rating>=5?3:r.rating>=4?2:r.rating>=3?1:0});});
@@ -1268,41 +1330,46 @@
     if(_saveTimer){clearTimeout(_saveTimer);_saveTimer=null;}
     if(!_savePending)return;
     _savePending=false;
-    try{
-      const raw=JSON.stringify(compactStateForStorage(state));
-      try{
-        if(!localStorage.getItem('cineadn_state_precompact_v28')){
-          const before=localStorage.getItem('cineadn_state');
-          if(before&&before.length>raw.length)localStorage.setItem('cineadn_state_precompact_v28',before);
-        }
-      }catch(e){}
-      if(raw===_cachedPrevRaw)return;
-      const curScore=stateRichness(state);
-      let prev=_cachedPrevRaw,prevScore=_cachedPrevScore;
-      if(prevScore===null){
-        prev=localStorage.getItem('cineadn_state');
-        const prevObj=parseStateCandidate(prev);
-        prevScore=prevObj?stateRichness(prevObj):-1;
-      }
-      if(prev&&prev!==raw&&prevScore>=curScore-20){
-        if(_cachedBackupScore===null){
-          const bakObj=parseStateCandidate(localStorage.getItem('cineadn_state_backup'));
-          _cachedBackupScore=bakObj?stateRichness(bakObj):-1;
-        }
-        if(prevScore>=_cachedBackupScore){localStorage.setItem('cineadn_state_backup',prev);_cachedBackupScore=prevScore;}
-      }
-      if(_cachedRichestScore===null){
-        const richObj=parseStateCandidate(localStorage.getItem('cineadn_state_richest'));
-        _cachedRichestScore=richObj?stateRichness(richObj):-1;
-      }
-      if(curScore>0&&curScore>=_cachedRichestScore){localStorage.setItem('cineadn_state_richest',raw);_cachedRichestScore=curScore;}
-      if(prevScore>curScore+20&&curScore<50){/* état principal plus riche que l'état en mémoire : on ne l'écrase pas */ }
-      else {localStorage.setItem('cineadn_state',raw);_cachedPrevRaw=raw;_cachedPrevScore=curScore;}
-      localStorage.setItem('cineadn_state_meta',JSON.stringify({savedAt:new Date().toISOString(),works:(state.works||[]).length}));
-      state.lastAutoBackupAt=new Date().toISOString();
-    }catch(e){
-      if(!saveErrorShown){saveErrorShown=true;setTimeout(()=>showToast('⚠️ Sauvegarde locale impossible : exporte une sauvegarde dans Réglages.'),50);}
+    let raw;
+    try{raw=JSON.stringify(compactStateForStorage(state));}catch(e){return;}
+    if(raw===_cachedPrevRaw)return;
+    const curScore=stateRichness(state);
+    let prevRaw=null,prevScore=-1;
+    try{prevRaw=localStorage.getItem(CINEADN_CURRENT_KEY);
+      const po=parseStateCandidate(prevRaw);prevScore=po?stateRichness(po):-1;}catch(e){}
+    // Garde-fou : un état en mémoire quasi vide n'écrase jamais un
+    // état principal riche.
+    if(prevScore>0&&curScore<prevScore*0.5&&(state.works||[]).length<10){
+      if(!saveErrorShown){saveErrorShown=true;setTimeout(()=>showToast('⚠️ Sauvegarde bloquée : tes notes locales sont protégées, exporte une sauvegarde dans Réglages.'),50);}
+      return;
     }
+    const writeIsolated=(key,value)=>{try{localStorage.setItem(key,value);return true;}catch(e){return false;}};
+    // 1) Version en cours d'abord, écriture isolée.
+    let okCurrent=writeIsolated(CINEADN_CURRENT_KEY,raw);
+    if(!okCurrent){
+      // Quota plein : les anciennes copies ont déjà été fusionnées au
+      // chargement, on libère leur place puis on réessaie une fois.
+      CINEADN_LEGACY_KEYS.forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
+      okCurrent=writeIsolated(CINEADN_CURRENT_KEY,raw);
+    }
+    if(!okCurrent){
+      if(!saveErrorShown){saveErrorShown=true;setTimeout(()=>showToast('⚠️ Sauvegarde locale impossible : exporte une sauvegarde dans Réglages.'),50);}
+      return;
+    }
+    _cachedPrevRaw=raw;_cachedPrevScore=curScore;
+    // 2) Version précédente : l'ancien état principal, s'il diffère.
+    let okPrevious=true;
+    if(prevRaw&&prevRaw!==raw&&prevScore>0)okPrevious=writeIsolated(CINEADN_PREVIOUS_KEY,prevRaw);
+    else if(!localStorage.getItem(CINEADN_PREVIOUS_KEY))okPrevious=writeIsolated(CINEADN_PREVIOUS_KEY,raw);
+    // 3) Deux copies vérifiées : suppression des anciennes copies.
+    if(okCurrent&&okPrevious){
+      CINEADN_LEGACY_KEYS.forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
+      try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);
+        if(k&&k.toLowerCase().includes('cineadn_state')&&k!==CINEADN_CURRENT_KEY&&k!==CINEADN_PREVIOUS_KEY&&k!=='cineadn_state_meta')localStorage.removeItem(k);}}catch(e){}
+    }
+    writeIsolated('cineadn_state_meta',JSON.stringify({savedAt:new Date().toISOString(),works:(state.works||[]).length,version:'v2026-12-26.29'}));
+    state.lastAutoBackupAt=new Date().toISOString();
+    try{refreshLocalCopiesInfo();}catch(e){}
   }
   let _adnEpoch=0;
   function saveState(){
@@ -4392,7 +4459,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
 
   function localCopiesSummary(){
     const rows=[];
-    [['cineadn_state','État principal'],['cineadn_state_backup','Copie de sécurité'],['cineadn_state_richest','Copie la plus riche']].forEach(([k,label])=>{
+    [[CINEADN_CURRENT_KEY,'Version en cours'],[CINEADN_PREVIOUS_KEY,'Version précédente']].forEach(([k,label])=>{
       let o=null;try{o=parseStateCandidate(localStorage.getItem(k));}catch(e){}
       rows.push(label+' : '+(o?((o.works||[]).length+' notée(s), '+(o.unseen||[]).length+' de côté'):'absente ou illisible'));
     });
@@ -4404,7 +4471,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     if(!richest.state||richest.score<=0){showToast('Aucune copie locale exploitable trouvée sur ce téléphone.');return;}
     const snap=snapshotState();
     const keepRecs=state.aiRecommendations||[];
-    state=Object.assign(loadSafeStateFrom(richest.state),{});
+    state=Object.assign(loadSafeStateFrom(mergeStates(state,richest.state)),{});
     if(!(state.aiRecommendations||[]).length&&keepRecs.length)state.aiRecommendations=keepRecs;
     normalizeStateTypes();pruneHandledRecommendations();saveState();init();refreshLocalCopiesInfo();
     offerUndo('♻️ Copie locale restaurée : '+(state.works||[]).length+' notée(s), '+(state.unseen||[]).length+' de côté',snap);
@@ -4431,7 +4498,8 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       refusals: Array.isArray(parsed.refusals)?parsed.refusals:[],
       lastExportAt: parsed.lastExportAt||'', lastAutoBackupAt: parsed.lastAutoBackupAt||'',
       pistacheSyncUrl: parsed.pistacheSyncUrl || "./cineadn-propositions.json",
-      pistacheSyncVersion: parsed.pistacheSyncVersion || ""
+      pistacheSyncVersion: parsed.pistacheSyncVersion || "",
+      animeMode: parsed.animeMode === 'normal' ? 'normal' : 'rare'
     };
   }
   /* PISTACHE-BACKUP-START */
