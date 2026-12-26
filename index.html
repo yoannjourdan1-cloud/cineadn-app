@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CinéADN" />
-  <meta name="cineadn-version" content="2026-12-26.30" />
+  <meta name="cineadn-version" content="2026-12-26.31" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>CinéADN • Mon Radar IA</title>
@@ -644,7 +644,7 @@
     <div class="brand-logo">🎬</div>
     <div>
       <h1>CinéADN</h1>
-      <span id="headerStats">0 notée • 0 de côté • 0 talent</span> <span class="app-version-tag">· v2026-12-26.30</span>
+      <span id="headerStats">0 notée • 0 de côté • 0 talent</span> <span class="app-version-tag">· v2026-12-26.31</span>
     </div>
   </div>
   <div class="header-actions">
@@ -805,31 +805,23 @@
 
   <!-- TAB 4: SYNCHRONISATION IA (LOT DE 35) & RÉGLAGES -->
   <section id="tab-sync" class="tab-view">
+    <!-- v31 (26/12/2026, validé par Yo point par point) : Réglages
+         simplifiés. Visible et accessible : État, Plateformes,
+         Sauvegarde télécharger/restaurer (utilisée régulièrement,
+         jamais repliée), Mes refus repliés mais utiles (annulation).
+         Animés rare retiré de l'écran : règle ancrée côté Tommy
+         dans les lots (plafond 10 %), state.animeMode reste "rare"
+         par défaut pour le Nouveau flot. Analyse ADN retirée de
+         Réglages : Tommy la met à jour dans les lots hebdomadaires
+         à partir des nouvelles notes. Technique rarement utilisée
+         dans un seul Avancé replié. Ancien nom renommé Tommy à
+         l'écran (identifiants internes inchangés). -->
     <div class="card" style="border-color:rgba(245,158,11,0.45);">
-      <div class="section-title">Synchronisation Pistache (automatique)</div>
-      <div class="section-sub">Pistache génère tes propositions en fond et les publie dans un fichier de synchronisation. Colle ici son adresse une seule fois : l'appli vérifiera ensuite automatiquement à chaque ouverture si un nouveau lot est disponible, et l'importera sans copier-coller. Tes notes et ta collection ne sont jamais touchées.</div>
-      <input type="url" id="pistacheSyncUrlInput" placeholder="Adresse du fichier de synchronisation Pistache" oninput="savePistacheSyncUrl(this.value)" />
-      <div style="display:flex; gap:8px; margin-top:8px;">
-        <button class="btn-primary" style="flex:2; margin-top:0;" onclick="syncFromPistache(true)">Synchroniser maintenant</button>
-      </div>
-      <div class="section-sub" id="pistacheSyncStatus" style="margin-top:8px;"></div>
-      <div class="section-sub" style="margin-top:8px;">Version de l’appli : 2026-12-26.30 · les nouvelles versions sont vérifiées une fois par jour.</div>
-    </div>
-
-    <div class="card" style="border-color:rgba(139,92,246,0.4);">
-      <div class="section-title">1. Exporter ton profil ADN vers Gemini ou Muse</div>
-      <div class="section-sub">Génère un dossier analytique complet calibré pour obtenir jusqu'à <strong>35 recommandations</strong> (nouveautés 2025-2026 + pépites, notes Rotten Tomatoes & SensCritique incluses).</div>
-      <button class="btn-primary" onclick="copyDNAPrompt()">Copier mon profil ADN</button>
-    </div>
-
-    <div class="card" style="border-color:rgba(16,185,129,0.35);">
-      <div class="section-title">2. Importer les sélections de Gemini ou Muse</div>
-      <div class="section-sub">Colle ici la réponse de Gemini ou Muse (même avec du texte autour) : l'appli extrait le JSON et télécharge les 35 affiches HD en 2 secondes.</div>
-      <textarea id="aiJsonInput" rows="5" placeholder='Colle ici la réponse de Gemini ou Muse...'></textarea>
-      <div style="display:flex; gap:8px; margin-top:8px;">
-        <button class="btn-primary" style="flex:2; margin-top:0; background: linear-gradient(135deg, #8B5CF6, #6D28D9); color:#fff;" onclick="importAIRecommendations(false)">Importer en remplaçant</button>
-        <button class="btn-secondary" style="flex:1; margin-top:0;" onclick="importAIRecommendations(true)">Importer en ajoutant</button>
-      </div>
+      <div class="section-title">État</div>
+      <div class="section-sub">Version de l’appli : 2026-12-26.31 · les nouvelles versions sont vérifiées une fois par jour.</div>
+      <div class="section-sub" id="pistacheSyncStatus" style="margin-top:8px;">Lot de Tommy : vérification à l’ouverture…</div>
+      <div class="section-sub" id="etatSaveInfo" style="margin-top:8px;">Sauvegarde locale : vérification…</div>
+      <div class="section-sub" id="etatAutoBackupInfo" style="margin-top:8px;">Sauvegarde automatique : vérification…</div>
     </div>
 
     <div class="card">
@@ -839,53 +831,75 @@
     </div>
 
     <div class="card">
-      <div class="section-title">Animés : rare</div>
-      <div class="section-sub">Dosage des animés asiatiques dans les propositions : <strong>rare</strong> = plafond 10 % d’un lot (3 maximum sur 35, le plus souvent 1 ou 2 vraies pépites). L’animation Disney/Pixar et Arcane ne sont pas concernés. Le réglage guide les lots générés et le « Nouveau flot » ; il ne supprime aucun titre déjà proposé.</div>
-      <label style="display:block;font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:5px;" for="animeModeSelect">Dosage des animés asiatiques</label>
-      <select id="animeModeSelect" onchange="setAnimeMode(this.value)" style="width:100%;padding:12px;border-radius:12px;">
-        <option value="rare">Rare — plafond 10 % (1 à 2 pépites le plus souvent)</option>
-        <option value="normal">Normal — dosage classique</option>
-      </select>
-    </div>
-
-    <div class="card">
-      <div class="section-title">Clé TMDB (affiches et notes)</div>
-      <div class="section-sub">Pré-configurée automatiquement.</div>
-      <input type="text" id="tmdbKeyInput" class="masked-key" autocomplete="off" data-lpignore="true" placeholder="Clé API TMDB v3" oninput="saveTmdbKey(this.value)" />
-    </div>
-
-    <div class="card">
       <div class="section-title">Sauvegarde et restauration</div>
-      <div class="section-sub">Exporte ta base complète en fichier JSON pour la conserver sur ton Drive.</div>
+      <div class="section-sub">Exporte ta base complète en fichier JSON pour la conserver sur ton Drive, ou restaure une sauvegarde en fusion (rien n’est effacé). Ces deux boutons restent toujours accessibles ici.</div>
       <button class="btn-secondary" onclick="exportBackup()">Télécharger une sauvegarde</button>
       <button class="btn-secondary" onclick="document.getElementById('restoreFile').click()">Restaurer une sauvegarde</button>
-      <div class="section-sub" id="localCopiesInfo" style="margin-top:10px;">Copies locales sur ce téléphone : vérification…</div>
-      <div class="section-sub" id="saveDiagnosticInfo" style="margin-top:8px;white-space:pre-line;">Diagnostic sauvegarde : vérification…</div>
-      <button class="btn-secondary" onclick="restoreRichestLocalCopy()">Restaurer la copie locale la plus complète</button>
       <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="importBackup(event)" />
     </div>
-    <div class="card" style="border-color:rgba(16,185,129,0.45);">
-      <div class="section-title">Sauvegarde automatique Pistache</div>
-      <div class="section-sub">Une fois activée, l’appli envoie une copie <strong>chiffrée</strong> de toutes tes données (notes, de côté, talents, réglages) dans ton dépôt GitHub de sauvegarde, après tes changements puis toutes les heures tant qu’elle est ouverte. Le fichier envoyé est illisible sans ton jeton : Pistache le récupère chaque heure et le garde, mais ne peut pas le lire. Ton jeton reste sur ce téléphone et n’est envoyé qu’à GitHub. Aucun envoi tant que ce n’est pas activé.</div>
-      <label style="display:block;font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:5px;" for="pistacheBackupTokenInput">Jeton GitHub de sauvegarde (fine-grained, ce seul dépôt, Contents lecture et écriture)</label>
-      <input type="password" id="pistacheBackupTokenInput" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" placeholder="Colle ici le jeton GitHub de sauvegarde" />
-      <label style="display:block;font-size:12px;font-weight:700;color:var(--text-muted);margin:10px 0 5px;" for="pistacheBackupRepoInput">Dépôt GitHub de sauvegarde</label>
-      <input type="text" id="pistacheBackupRepoInput" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" value="yoannjourdan1-cloud/cineadn-sauvegarde" />
-      <button class="btn-primary" onclick="activatePistacheBackup()">Activer et tester</button>
-      <button class="btn-secondary" onclick="savePistacheBackupNow()">Sauvegarder maintenant</button>
-      <button class="btn-secondary" id="pistacheBackupForceBtn" style="display:none;border-color:rgba(239,68,68,0.55);color:#FCA5A5;" onclick="forcePistacheBackup()">Forcer l’envoi</button>
-      <button class="btn-secondary" onclick="restorePistacheBackup()">Restaurer la sauvegarde Pistache</button>
-      <button class="btn-secondary" onclick="disablePistacheBackup()">Désactiver</button>
-      <div class="section-sub" id="pistacheBackupStatus" style="margin-top:10px;">Vérification de l’état de la sauvegarde automatique…</div>
-    </div>
+
     <details class="card" id="refusalsDetails">
       <summary style="cursor:pointer; font-size:13px; font-weight:700;">Mes refus et leurs raisons <span id="refusalsCount" style="color:var(--text-muted); font-weight:400;"></span></summary>
-      <div class="section-sub" style="margin-top:10px;">Un refus retire d’abord le seul titre. Seule une raison répétée peut créer un signal doux : par exemple, plusieurs « Trop vieux / daté » font baisser légèrement les œuvres d’avant 2000, avec un plafond bas et une protection pour les classiques bien notés ou très proches de tes thèmes.</div>
+      <div class="section-sub" style="margin-top:10px;">Un refus retire d’abord le seul titre. Seule une raison répétée peut créer un signal doux : par exemple, plusieurs « Trop vieux / daté » font baisser légèrement les œuvres d’avant 2000, avec un plafond bas et une protection pour les classiques bien notés ou très proches de tes thèmes. « Annuler ce refus » rend le titre à nouveau proposable (le refus, l’exclusion et le masquage sont retirés, avec annulation possible juste après).</div>
       <div id="refusalsList" style="margin-top:10px; font-size:12.5px; color:#E5E7EB;"></div>
     </details>
-    <details class="card" id="insightDetails" style="display:none;">
-      <summary style="cursor:pointer; font-size:13px; font-weight:700;">Analyse de ton ADN <span id="geminiInsightDate" style="color:var(--text-muted); font-weight:400;"></span></summary>
-      <div id="geminiInsightContainer" style="margin-top:10px; font-size:12.5px; color:#E5E7EB;"></div>
+
+    <details class="card" id="advancedSettingsDetails">
+      <summary style="cursor:pointer; font-size:13px; font-weight:700;">Avancé <span style="color:var(--text-muted); font-weight:400;">· technique, rarement utilisée</span></summary>
+      <div class="section-sub" style="margin-top:10px;">Tout ce qui suit est du secours technique : tu n’as normalement jamais à y toucher. Télécharger et restaurer une sauvegarde restent dans la carte Sauvegarde ci-dessus, toujours accessibles.</div>
+
+      <div style="border-top:1px solid rgba(255,255,255,.08);margin-top:14px;padding-top:14px;">
+        <div class="section-title">Synchronisation Tommy (automatique)</div>
+        <div class="section-sub">Tommy génère tes propositions en fond et les publie dans un fichier de synchronisation. L’appli vérifie automatiquement à chaque ouverture si un nouveau lot est disponible et l’importe sans copier-coller. L’adresse ci-dessous ne doit changer que si Tommy te le demande : si elle est modifiée par accident, les lots du mardi n’arriveront plus. Tes notes et ta collection ne sont jamais touchées.</div>
+        <input type="url" id="pistacheSyncUrlInput" placeholder="Adresse du fichier de synchronisation Tommy" oninput="saveTommySyncUrl(this.value)" />
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button class="btn-primary" style="flex:2; margin-top:0;" onclick="syncFromTommy(true)">Synchroniser maintenant</button>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid rgba(255,255,255,.08);margin-top:14px;padding-top:14px;">
+        <div class="section-title">Clé TMDB (affiches et notes)</div>
+        <div class="section-sub">C’est le mot de passe technique qui permet à l’appli de récupérer affiches, synopsis, casting et plateformes chez TMDB. Elle est pré-configurée : tu n’as rien à y faire. Elle est rangée ici, en Avancé, pour ne pas être effacée ou modifiée par accident ; si elle disparaissait, les affiches et la recherche cesseraient de fonctionner. Ne la change que si Tommy te donne une nouvelle clé.</div>
+        <input type="text" id="tmdbKeyInput" class="masked-key" autocomplete="off" data-lpignore="true" placeholder="Clé API TMDB v3" oninput="saveTmdbKey(this.value)" />
+      </div>
+
+      <div style="border-top:1px solid rgba(255,255,255,.08);margin-top:14px;padding-top:14px;">
+        <div class="section-title">Copies locales et diagnostic</div>
+        <div class="section-sub">Secours en cas de bug : état des copies sur ce téléphone et restauration de la copie locale la plus complète, en fusion. Au quotidien, la ligne « Sauvegarde locale » de la carte État suffit.</div>
+        <div class="section-sub" id="localCopiesInfo" style="margin-top:10px;">Copies locales sur ce téléphone : vérification…</div>
+        <div class="section-sub" id="saveDiagnosticInfo" style="margin-top:8px;white-space:pre-line;">Diagnostic sauvegarde : vérification…</div>
+        <button class="btn-secondary" onclick="restoreRichestLocalCopy()">Restaurer la copie locale la plus complète</button>
+      </div>
+
+      <div style="border-top:1px solid rgba(255,255,255,.08);margin-top:14px;padding-top:14px;">
+        <div class="section-title">Sauvegarde automatique Tommy</div>
+        <div class="section-sub">Repliée en attendant son activation, que Tommy te guidera pas à pas le jour venu. Une fois activée, l’appli enverra une copie <strong>chiffrée</strong> de toutes tes données (notes, de côté, talents, réglages) dans ton dépôt GitHub de sauvegarde, après tes changements puis toutes les heures tant qu’elle est ouverte. Le fichier envoyé est illisible sans ton jeton : Tommy le récupère et le garde, mais ne peut pas le lire. Ton jeton reste sur ce téléphone et n’est envoyé qu’à GitHub. Aucun envoi tant que ce n’est pas activé.</div>
+        <label style="display:block;font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:5px;" for="pistacheBackupTokenInput">Jeton GitHub de sauvegarde (fine-grained, ce seul dépôt, Contents lecture et écriture)</label>
+        <input type="password" id="pistacheBackupTokenInput" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" placeholder="Colle ici le jeton GitHub de sauvegarde" />
+        <label style="display:block;font-size:12px;font-weight:700;color:var(--text-muted);margin:10px 0 5px;" for="pistacheBackupRepoInput">Dépôt GitHub de sauvegarde</label>
+        <input type="text" id="pistacheBackupRepoInput" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" value="yoannjourdan1-cloud/cineadn-sauvegarde" />
+        <button class="btn-primary" onclick="activateTommyBackup()">Activer et tester</button>
+        <button class="btn-secondary" onclick="saveTommyBackupNow()">Sauvegarder maintenant</button>
+        <button class="btn-secondary" id="pistacheBackupForceBtn" style="display:none;border-color:rgba(239,68,68,0.55);color:#FCA5A5;" onclick="forceTommyBackup()">Forcer l’envoi</button>
+        <button class="btn-secondary" onclick="restoreTommyBackup()">Restaurer la sauvegarde Tommy</button>
+        <button class="btn-secondary" onclick="disableTommyBackup()">Désactiver</button>
+        <div class="section-sub" id="pistacheBackupStatus" style="margin-top:10px;">Vérification de l’état de la sauvegarde automatique…</div>
+      </div>
+
+      <div style="border-top:1px solid rgba(255,255,255,.08);margin-top:14px;padding-top:14px;">
+        <div class="section-title">Secours copier-coller Gemini / Muse</div>
+        <div class="section-sub">Ancien fonctionnement, gardé en secours si la synchronisation automatique du mardi tombe. Au quotidien, tu n’en as pas besoin : Tommy publie le lot et l’appli l’importe toute seule.</div>
+        <div class="section-title" style="margin-top:12px;">1. Exporter ton profil ADN vers Gemini ou Muse</div>
+        <div class="section-sub">Génère un dossier analytique complet calibré pour obtenir jusqu'à <strong>35 recommandations</strong> (nouveautés 2025-2026 + pépites, notes Rotten Tomatoes &amp; SensCritique incluses).</div>
+        <button class="btn-primary" onclick="copyDNAPrompt()">Copier mon profil ADN</button>
+        <div class="section-title" style="margin-top:14px;">2. Importer les sélections de Gemini ou Muse</div>
+        <div class="section-sub">Colle ici la réponse de Gemini ou Muse (même avec du texte autour) : l'appli extrait le JSON et télécharge les 35 affiches HD en 2 secondes. « Importer en ajoutant » est le choix sûr ; « en remplaçant » vide le réservoir de propositions actuel.</div>
+        <textarea id="aiJsonInput" rows="5" placeholder='Colle ici la réponse de Gemini ou Muse...'></textarea>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button class="btn-secondary" style="flex:1; margin-top:0;" onclick="importAIRecommendations(true)">Importer en ajoutant</button>
+          <button class="btn-primary" style="flex:2; margin-top:0; background: linear-gradient(135deg, #8B5CF6, #6D28D9); color:#fff;" onclick="importAIRecommendations(false)">Importer en remplaçant</button>
+        </div>
+      </div>
     </details>
   </section>
 </main>
@@ -1106,6 +1120,33 @@
       else if(cineadnCompleteness(it)>cineadnCompleteness(map.get(id)))map.set(id,it);});
     return [...map.values()];
   }
+  // v31 : un refus annulé par Yo doit survivre à la fusion des copies
+  // locales (en cours + précédente) et à la restauration en fusion.
+  // On garde une trace datée de l'annulation ; elle retire refus,
+  // exclusion et masquage du même titre, sauf si le titre a été
+  // refusé à nouveau après l'annulation.
+  function refusalCancellationKey(x){return cineadnItemId(x)||('title:'+cineadnNormTitle(x&&x.title));}
+  function applyRefusalCancellations(o){
+    const cancels=Array.isArray(o.refusalCancellations)?o.refusalCancellations:[];
+    if(!cancels.length)return cancels;
+    const byKey=new Map();
+    cancels.forEach(c=>{if(!c||!c.title)return;const k=refusalCancellationKey(c);
+      const prev=byKey.get(k);if(!prev||new Date(c.at||0)>new Date(prev.at||0))byKey.set(k,c);});
+    const kept=[...byKey.values()];
+    const isCancelled=(x)=>{
+      // Rapprochement par identifiant TMDB OU par titre : les
+      // exclusions anciennes n'ont souvent ni tmdbId ni année.
+      const titles=o=>[o&&o.title,o&&o.originalTitle].map(cineadnNormTitle).filter(Boolean);
+      const c=kept.find(c=>(cineadnItemId(c)&&cineadnItemId(x)&&cineadnItemId(c)===cineadnItemId(x))
+        ||titles(c).some(t=>titles(x).includes(t)));
+      if(!c)return false;
+      return !(x&&x.at&&new Date(x.at)>new Date(c.at||0));
+    };
+    o.refusals=(o.refusals||[]).filter(x=>!isCancelled(x));
+    o.excludedTitles=(o.excludedTitles||[]).filter(x=>!isCancelled(x));
+    o.dismissed=(o.dismissed||[]).filter(d=>!isCancelled(typeof d==='string'?{title:d}:d));
+    return kept;
+  }
   // Fusion : jamais de perte silencieuse. a = état principal (prioritaire
   // pour les réglages), b = copie à intégrer.
   function mergeStates(a,b){
@@ -1114,11 +1155,14 @@
     out.works=mergeStateArrays(a,b,'works',mergeWorkPair);
     const workIds=new Set(out.works.map(cineadnItemId));
     out.unseen=mergeStateArrays(a,b,'unseen',mergeWorkPair).filter(it=>!workIds.has(cineadnItemId(it)));
-    ['aiRecommendations','smartRecommendations','dismissed','excludedTitles','notSeenTitles','snoozed','refusals','customTags','mutedSeasonIds'].forEach(k=>{out[k]=mergeStateArrays(a,b,k,null);});
+    ['aiRecommendations','smartRecommendations','dismissed','excludedTitles','notSeenTitles','snoozed','refusals','refusalCancellations','customTags','mutedSeasonIds'].forEach(k=>{out[k]=mergeStateArrays(a,b,k,null);});
     const actors=new Map();
     [...(b.actors||[]),...(a.actors||[])].forEach(x=>{if(!x||!x.name)return;const id=cineadnNormTitle(x.name);
       const prev=actors.get(id);actors.set(id,prev?{...prev,...x,hearts:Math.max(prev.hearts||0,x.hearts||0)}:x);});
     out.actors=[...actors.values()];
+    // v31 : annulations de refus (tombstones) — sans elles, la fusion
+    // des copies locales ressusciterait un refus annulé par Yo.
+    out.refusalCancellations=applyRefusalCancellations(out);
     out.actorRatings={...(b.actorRatings||{}),...(a.actorRatings||{})};
     out.directorRatings={...(b.directorRatings||{}),...(a.directorRatings||{})};
     if(!out.tmdbKey)out.tmdbKey=b.tmdbKey;
@@ -1142,7 +1186,7 @@
       snoozed: [], actorRatings:{}, directorRatings:{}, refusals:[], lastExportAt:'', lastAutoBackupAt:'',
       pistacheSyncUrl: "./cineadn-propositions.json",
       pistacheSyncVersion: "",
-      animeMode: "rare"
+      animeMode: "rare", refusalCancellations: []
     };
     try {
       const candidates = storedStateCandidates();
@@ -1178,7 +1222,7 @@
         snoozed: Array.isArray(parsed.snoozed) ? parsed.snoozed.filter(x => x && x.until && new Date(x.until) > new Date()) : [], actorRatings:parsed.actorRatings||{}, directorRatings:parsed.directorRatings||{}, refusals:Array.isArray(parsed.refusals)?parsed.refusals:[], lastExportAt:parsed.lastExportAt||'', lastAutoBackupAt:parsed.lastAutoBackupAt||'',
         pistacheSyncUrl: parsed.pistacheSyncUrl || "./cineadn-propositions.json",
         pistacheSyncVersion: parsed.pistacheSyncVersion || "",
-        animeMode: parsed.animeMode === 'normal' ? 'normal' : 'rare'
+        animeMode: 'rare', refusalCancellations: Array.isArray(parsed.refusalCancellations)?parsed.refusalCancellations:[]
       };
     } catch (e) {
       try{const r=richestStoredState();if(r.state&&(r.state.works||[]).length){
@@ -1191,7 +1235,7 @@
 
   let state = loadSafeState();
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});}catch(e){}
-  try{ normalizeStateTypes(); state.dismissed=(state.dismissed||[]).filter(t=>normalizeTitleKey(typeof t==='string'?t:t&&t.title)!=='arcane'); state.excludedTitles=(state.excludedTitles||[]).filter(t=>normalizeTitleKey(t&&t.title)!=='arcane'&&normalizeTitleKey(t&&t.originalTitle)!=='arcane'); state.refusals=(state.refusals||[]).filter(t=>normalizeTitleKey(t&&t.title)!=='arcane'&&normalizeTitleKey(t&&t.originalTitle)!=='arcane');
+  try{ normalizeStateTypes(); state.refusalCancellations=applyRefusalCancellations(state); state.dismissed=(state.dismissed||[]).filter(t=>normalizeTitleKey(typeof t==='string'?t:t&&t.title)!=='arcane'); state.excludedTitles=(state.excludedTitles||[]).filter(t=>normalizeTitleKey(t&&t.title)!=='arcane'&&normalizeTitleKey(t&&t.originalTitle)!=='arcane'); state.refusals=(state.refusals||[]).filter(t=>normalizeTitleKey(t&&t.title)!=='arcane'&&normalizeTitleKey(t&&t.originalTitle)!=='arcane');
     (state.works||[]).forEach(w=>{if(normalizeTitleKey(w.title)==='arcane'){w.negTags=(w.negTags||[]).filter(t=>!/visuel|arcane|style/i.test(t));w.posTags=[...new Set([...(w.posTags||[]),'Musique / BO','Claque visuelle'])];w.rewatchCount=Math.max(3,w.rewatchCount||0);}});
     Object.values(state.actorRatings||{}).forEach(r=>{if(r&&r.name&&!state.actors.some(a=>a.name.toLowerCase()===r.name.toLowerCase()))state.actors.push({id:r.id||('name-'+normalizeTitleKey(r.name)),name:r.name,photo:r.photo||'',hearts:r.rating>=5?3:r.rating>=4?2:r.rating>=3?1:0});});
   }catch(e){}
@@ -1339,13 +1383,17 @@
     _saveDiagnostic={status,reason:reason||'',at:new Date().toISOString(),works:(state.works||[]).length,unseen:(state.unseen||[]).length,
       currentSize:(()=>{try{return (localStorage.getItem(CINEADN_CURRENT_KEY)||'').length;}catch(e){return 0;}})(),
       previousSize:(()=>{try{return (localStorage.getItem(CINEADN_PREVIOUS_KEY)||'').length;}catch(e){return 0;}})(),quota:_saveDiagnostic.quota||''};
-    try{localStorage.setItem('cineadn_state_meta',JSON.stringify({..._saveDiagnostic,version:'v2026-12-26.30'}));}catch(e){}
+    try{localStorage.setItem('cineadn_state_meta',JSON.stringify({..._saveDiagnostic,version:'v2026-12-26.31'}));}catch(e){}
     try{refreshSaveDiagnostic();}catch(e){}
     if(status==='échec'){try{const b=document.getElementById('updateBanner');if(b){b.innerHTML='⚠️ <strong>Sauvegarde locale en échec</strong> — '+esc(reason||'')+' Tes notes en mémoire : '+_saveDiagnostic.works+' notée(s). Exporte une sauvegarde dans Réglages.';b.classList.add('show');}}catch(e){}}
   }
   function refreshSaveDiagnostic(){
+    try{const etat=document.getElementById('etatSaveInfo');if(etat){
+      etat.textContent=_saveDiagnostic.status==='échec'
+        ? '⚠️ Sauvegarde locale en échec'+(_saveDiagnostic.reason?' — '+_saveDiagnostic.reason:'')+' Tes notes en mémoire : '+_saveDiagnostic.works+' notée(s). Télécharge une sauvegarde ci-dessous.'
+        : '✅ Sauvegarde locale : '+_saveDiagnostic.status+' · '+_saveDiagnostic.works+' notée(s), '+_saveDiagnostic.unseen+' de côté.';}}catch(e){}
     const el=document.getElementById('saveDiagnosticInfo');if(!el)return;
-    el.textContent='Diagnostic sauvegarde v30 : '+_saveDiagnostic.status+(_saveDiagnostic.reason?' — '+_saveDiagnostic.reason:'')+'\nMémoire : '+_saveDiagnostic.works+' notée(s), '+_saveDiagnostic.unseen+' de côté · Version en cours : '+_saveDiagnostic.currentSize+' caractères · Précédente locale : '+_saveDiagnostic.previousSize+' caractères'+(_saveDiagnostic.quota?'\n'+_saveDiagnostic.quota:'')+(_saveDiagnostic.at?'\nDernier essai : '+_saveDiagnostic.at:'');
+    el.textContent='Diagnostic sauvegarde v31 : '+_saveDiagnostic.status+(_saveDiagnostic.reason?' — '+_saveDiagnostic.reason:'')+'\nMémoire : '+_saveDiagnostic.works+' notée(s), '+_saveDiagnostic.unseen+' de côté · Version en cours : '+_saveDiagnostic.currentSize+' caractères · Précédente locale : '+_saveDiagnostic.previousSize+' caractères'+(_saveDiagnostic.quota?'\n'+_saveDiagnostic.quota:'')+(_saveDiagnostic.at?'\nDernier essai : '+_saveDiagnostic.at:'');
     if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{_saveDiagnostic.quota='Stockage navigateur estimé : '+Math.round((e.usage||0)/1024)+' Ko utilisés / '+Math.round((e.quota||0)/1024/1024)+' Mo autorisés';const el2=document.getElementById('saveDiagnosticInfo');if(el2&&!el2.textContent.includes('Stockage navigateur'))el2.textContent+='\n'+_saveDiagnostic.quota;}).catch(()=>{});
   }
   function freeLocalSpace(keepPrevious){
@@ -1442,7 +1490,7 @@
     _adnEpoch++;
     _savePending=true;
     updateHeaderStats();
-    try{if(typeof schedulePistacheBackupAfterChange==='function')schedulePistacheBackupAfterChange();}catch(e){}
+    try{if(typeof scheduleTommyBackupAfterChange==='function')scheduleTommyBackupAfterChange();}catch(e){}
     if(_saveTimer)clearTimeout(_saveTimer);
     _saveTimer=setTimeout(flushSaveState,400);
   }
@@ -2329,11 +2377,11 @@
     if(!manual&&now-lastForYouRefresh<5*60*1000) return;
     lastForYouRefresh=now;
     // Recalcule immédiatement l’ordre avec les notes les plus récentes,
-    // puis relance la synchronisation Pistache sans toucher aux filtres.
+    // puis relance la synchronisation Tommy sans toucher aux filtres.
     renderRecommendations();
     if(getCombinedRecommendations().length<6) refreshSmartRecs(false);
     const versionBefore=state.pistacheSyncVersion;
-    await syncFromPistache(manual);
+    await syncFromTommy(manual);
     if(manual||state.pistacheSyncVersion!==versionBefore) renderRecommendations();
   }
   function switchTab(tab) {
@@ -2351,7 +2399,7 @@
       renderActors();
     } else if (tab === 'sync') {
       try { renderRefusals(); refreshLocalCopiesInfo(); } catch (e) {}
-      try { if (typeof renderPistacheBackupStatus === 'function') renderPistacheBackupStatus(true); } catch (e) {}
+      try { if (typeof renderTommyBackupStatus === 'function') renderTommyBackupStatus(true); } catch (e) {}
     } else if (tab === 'collection' && currentCollectionMode === 'catalog' && catalogItems.length === 0) {
       loadCatalogCategory('known');
     } else if (tab === 'collection' && currentCollectionMode === 'catalog') {
@@ -4006,7 +4054,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     return (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
   }
   // Identité d'une œuvre, partagée par À noter, la notation express,
-  // Pour Toi, l'Auto-Radar et l'import des lots Pistache. Un titre déjà
+  // Pour Toi, l'Auto-Radar et l'import des lots Tommy. Un titre déjà
   // noté, mis de côté, écarté (Pas maintenant actif) ou dégagé
   // (Jamais / exclu / refus) ne doit jamais réapparaître, même sous une
   // variante de titre français/original ou un autre identifiant TMDB.
@@ -4160,6 +4208,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     if(previous&&['jamais','refus'].includes(record.reason)&&!['jamais','refus'].includes(canonicalRefusalReason(previous.reason))){
       record.reason=canonicalRefusalReason(previous.reason);record.reasonLabel=refusalReasonLabel(previous.reason);record.at=previous.at||record.at;
     }
+    state.refusalCancellations=(state.refusalCancellations||[]).filter(c=>!sameWork(c,record));
     state.excludedTitles=[record,...(state.excludedTitles||[]).filter(x=>!sameWork(x,record))];
     if(!(state.dismissed||[]).some(d=>normalizeTitleKey(typeof d==='string'?d:d&&d.title)===normalizeTitleKey(item.title))){
       state.dismissed=[...(state.dismissed||[]),item.title];
@@ -4288,19 +4337,8 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   }
 
   function renderRecommendations() {
-    const insightBox = document.getElementById('geminiInsightContainer');
-    const insightDetails = document.getElementById('insightDetails');
-    if (insightBox && insightDetails) {
-      if (state.geminiInsight) {
-        insightBox.textContent = state.geminiInsight;
-        const insightDate = document.getElementById('geminiInsightDate');
-        if (insightDate) insightDate.textContent = state.geminiLastRun ? `· ${state.geminiLastRun}` : '';
-        insightDetails.style.display = '';
-      } else {
-        insightBox.textContent = "";
-        insightDetails.style.display = 'none';
-      }
-    }
+    // v31 : Analyse ADN retirée de Réglages (validé par Yo) ; Tommy
+    // la met à jour dans les lots hebdomadaires à partir des notes.
 
     const rawList = getCombinedRecommendationsRaw();
     const inaccessibleRecs = rawList.filter(r=>platformAccess(r)==='inaccessible');
@@ -4482,21 +4520,21 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   }
 
 
-  // --- SYNCHRONISATION PISTACHE (lot généré en fond, import automatique) ---
-  function savePistacheSyncUrl(v) {
+  // --- SYNCHRONISATION TOMMY (lot généré en fond, import automatique) ---
+  function saveTommySyncUrl(v) {
     state.pistacheSyncUrl = (v || "").trim();
     saveState();
   }
-  async function syncFromPistache(manual) {
+  async function syncFromTommy(manual) {
     if(pistacheSyncInProgress) return;
     pistacheSyncInProgress=true;
-    try { return await syncFromPistacheInner(manual); }
+    try { return await syncFromTommyInner(manual); }
     finally { pistacheSyncInProgress=false; }
   }
-  async function syncFromPistacheInner(manual) {
+  async function syncFromTommyInner(manual) {
     const url = (state.pistacheSyncUrl || "").trim();
     const statusEl = document.getElementById('pistacheSyncStatus');
-    if (!url) { if (manual) showToast("Colle d'abord l'adresse de synchronisation Pistache."); return; }
+    if (!url) { if (manual) showToast("Colle d'abord l'adresse de synchronisation Tommy."); return; }
     try {
       const sep = url.includes('?') ? '&' : '?';
       const res = await fetch(url + sep + 't=' + Date.now(), { cache: 'no-store' });
@@ -4504,7 +4542,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       const data = await res.json();
       const version = data.version || data.generatedAt || "";
       if (!manual && version && version === state.pistacheSyncVersion) {
-        if (statusEl) statusEl.textContent = "✅ À jour : dernier lot Pistache déjà importé.";
+        if (statusEl) statusEl.textContent = "✅ À jour : dernier lot Tommy déjà importé.";
         return;
       }
       const recs = Array.isArray(data.recommendations) ? data.recommendations : (Array.isArray(data) ? data : []);
@@ -4515,10 +4553,10 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       await importAIRecommendations(true);
       state.pistacheSyncVersion = version || new Date().toISOString();
       saveState();
-      if (statusEl) statusEl.textContent = "✅ Lot Pistache importé : " + recs.length + " propositions (" + new Date().toLocaleString('fr-FR') + ").";
+      if (statusEl) statusEl.textContent = "✅ Lot Tommy importé : " + recs.length + " propositions (" + new Date().toLocaleString('fr-FR') + ").";
     } catch (e) {
       if (statusEl) statusEl.textContent = "⚠️ Synchronisation impossible pour le moment (" + e.message + "). Tes données sont intactes.";
-      if (manual) showToast("⚠️ Synchronisation Pistache impossible, réessaie plus tard.");
+      if (manual) showToast("⚠️ Synchronisation Tommy impossible, réessaie plus tard.");
     }
   }
 
@@ -4531,7 +4569,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     });
     return rows.join(' · ');
   }
-  function refreshLocalCopiesInfo(){const el=document.getElementById('localCopiesInfo');if(el)el.textContent='Copies locales sur ce téléphone : '+localCopiesSummary()+' · Version précédente aussi en IndexedDB (v30).';try{refreshSaveDiagnostic();}catch(e){}}
+  function refreshLocalCopiesInfo(){const el=document.getElementById('localCopiesInfo');if(el)el.textContent='Copies locales sur ce téléphone : '+localCopiesSummary()+' · Version précédente aussi en IndexedDB.';try{refreshSaveDiagnostic();}catch(e){}}
   function restoreRichestLocalCopy(){
     const richest=richestStoredState();
     if(!richest.state||richest.score<=0){showToast('Aucune copie locale exploitable trouvée sur ce téléphone.');return;}
@@ -4565,11 +4603,11 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       lastExportAt: parsed.lastExportAt||'', lastAutoBackupAt: parsed.lastAutoBackupAt||'',
       pistacheSyncUrl: parsed.pistacheSyncUrl || "./cineadn-propositions.json",
       pistacheSyncVersion: parsed.pistacheSyncVersion || "",
-      animeMode: parsed.animeMode === 'normal' ? 'normal' : 'rare'
+      animeMode: 'rare', refusalCancellations: Array.isArray(parsed.refusalCancellations)?parsed.refusalCancellations:[]
     };
   }
   /* PISTACHE-BACKUP-START */
-  // ===== Sauvegarde automatique Pistache (13/12/2026) =====
+  // ===== Sauvegarde automatique Tommy (13/12/2026) =====
   // Yoann a perdu une partie de ses données : l'appli envoie donc, une
   // fois activée, une copie CHIFFRÉE de son état complet vers un dépôt
   // GitHub dédié (sauvegarde-auto.json, écrasé à chaque envoi).
@@ -4579,7 +4617,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   //   dans les exports JSON, ni dans l'état chiffré, ni ailleurs qu'en
   //   en-tête Authorization vers api.github.com.
   // - La clé AES-GCM 256 est dérivée du jeton par PBKDF2-SHA256 : le
-  //   fichier public est illisible sans le jeton. Pistache récupère
+  //   fichier public est illisible sans le jeton. Tommy récupère
   //   l'enveloppe chaque heure et l'écrase dans son workspace ; il ne
   //   peut pas la déchiffrer, il peut seulement la rendre à Yoann.
   // - Garde-fous : un état vide n'est jamais envoyé ; un état nettement
@@ -4599,7 +4637,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   let pistacheBackupInitDone=false;
   let pistacheBackupBlockedToastFingerprint='';
 
-  function loadPistacheBackupConfig(){
+  function loadTommyBackupConfig(){
     const d={enabled:false,repo:PISTACHE_BACKUP_DEFAULT_REPO,token:'',lastSuccessAt:'',lastCounters:null,lastError:'',lastAttemptAt:'',blocked:null,lastFingerprint:''};
     try{
       const raw=localStorage.getItem(PISTACHE_BACKUP_CONFIG_KEY);
@@ -4619,7 +4657,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       };
     }catch(e){return d;}
   }
-  function savePistacheBackupConfig(cfg){
+  function saveTommyBackupConfig(cfg){
     try{localStorage.setItem(PISTACHE_BACKUP_CONFIG_KEY,JSON.stringify(cfg));}catch(e){}
   }
   function pistacheBackupCounters(s){
@@ -4637,7 +4675,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   // Copie de l'état sans aucun secret : le jeton vit hors de `state`,
   // mais on retire aussi tmdbKey et toute clé évoquant un secret, et on
   // efface toute occurrence littérale du jeton dans les textes.
-  function sanitizeStateForPistacheBackup(sourceState,token){
+  function sanitizeStateForTommyBackup(sourceState,token){
     const clone=JSON.parse(JSON.stringify(sourceState||{}));
     const sensitiveKey=/(token|secret|password|passwd|api[_-]?key|authorization|tmdbkey)/i;
     const walk=v=>{
@@ -4679,10 +4717,10 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       {name:'PBKDF2',salt:salt,iterations:iterations,hash:'SHA-256'},
       base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
   }
-  async function encryptStateToPistacheEnvelope(sourceState,token){
+  async function encryptStateToTommyEnvelope(sourceState,token){
     if(!token)throw new Error('Jeton GitHub manquant.');
     if(!crypto||!crypto.subtle)throw new Error('Chiffrement indisponible sur ce navigateur.');
-    const clean=sanitizeStateForPistacheBackup(sourceState,token);
+    const clean=sanitizeStateForTommyBackup(sourceState,token);
     const plain=new TextEncoder().encode(JSON.stringify(clean));
     if(plain.length>PISTACHE_BACKUP_MAX_BYTES)throw new Error('Sauvegarde trop grosse ('+Math.round(plain.length/1024/1024*10)/10+' Mo, limite 5 Mo) : rien n’a été envoyé.');
     const sel=crypto.getRandomValues(new Uint8Array(16));
@@ -4705,12 +4743,12 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     if(envelopeBytes>PISTACHE_BACKUP_MAX_BYTES)throw new Error('Sauvegarde chiffrée trop grosse (limite 5 Mo) : rien n’a été envoyé.');
     return {envelope:envelope,cleanState:clean,fingerprint:pistacheBackupFingerprint(clean)};
   }
-  function isPistacheEncryptedEnvelope(o){
+  function isTommyEncryptedEnvelope(o){
     return !!(o&&typeof o==='object'&&o.format===PISTACHE_BACKUP_FORMAT&&typeof o.donnees==='string'&&typeof o.sel==='string'&&typeof o.iv==='string');
   }
-  async function decryptPistacheEnvelope(envelope,token){
-    if(!isPistacheEncryptedEnvelope(envelope))throw new Error('Ce fichier n’est pas une sauvegarde chiffrée CinéADN.');
-    if(!token)throw new Error('Entre d’abord ton jeton GitHub dans Réglages → Sauvegarde automatique Pistache, puis réessaie.');
+  async function decryptTommyEnvelope(envelope,token){
+    if(!isTommyEncryptedEnvelope(envelope))throw new Error('Ce fichier n’est pas une sauvegarde chiffrée CinéADN.');
+    if(!token)throw new Error('Entre d’abord ton jeton GitHub dans Réglages → Sauvegarde automatique Tommy, puis réessaie.');
     if(!crypto||!crypto.subtle)throw new Error('Déchiffrement indisponible sur ce navigateur.');
     let plain;
     try{
@@ -4770,7 +4808,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     if(status===409||status===422)return 'Conflit côté GitHub (le fichier vient de changer) : réessaie dans un instant.';
     return 'GitHub a répondu une erreur ('+status+') : réessaie plus tard.';
   }
-  async function fetchPistacheBackupRemote(repo,token){
+  async function fetchTommyBackupRemote(repo,token){
     let res;
     try{res=await fetch(pistacheBackupApiUrl(repo),{headers:pistacheBackupHeaders(token)});}
     catch(e){throw new Error('Pas de connexion à GitHub pour le moment.');}
@@ -4779,11 +4817,11 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     const json=await res.json();
     let envelope=null;
     try{envelope=JSON.parse(new TextDecoder().decode(pistacheBase64ToBytes(json.content||'')));}catch(e){envelope=null;}
-    return {sha:json.sha||null,envelope:isPistacheEncryptedEnvelope(envelope)?envelope:null,exists:true,invalid:!isPistacheEncryptedEnvelope(envelope)};
+    return {sha:json.sha||null,envelope:isTommyEncryptedEnvelope(envelope)?envelope:null,exists:true,invalid:!isTommyEncryptedEnvelope(envelope)};
   }
-  async function sendPistacheBackup(options){
+  async function sendTommyBackup(options){
     options=options||{};
-    const cfg=loadPistacheBackupConfig();
+    const cfg=loadTommyBackupConfig();
     const manual=options.manual===true;
     const activating=options.activating===true;
     const force=options.force===true;
@@ -4800,29 +4838,29 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     const emptyGuard=pistacheBackupGuard(counters,[],force);
     if(!emptyGuard.ok&&!emptyGuard.forceable){
       cfg.blocked={reason:emptyGuard.reason,counters:counters,at:new Date().toISOString(),forceable:false};
-      cfg.lastError=emptyGuard.reason;savePistacheBackupConfig(cfg);renderPistacheBackupStatus();
+      cfg.lastError=emptyGuard.reason;saveTommyBackupConfig(cfg);renderTommyBackupStatus();
       return {ok:false,blocked:true,error:emptyGuard.reason};
     }
     // Envoi automatique sans changement et sauvegarde récente : rien à faire.
     if(!manual&&cfg.lastFingerprint&&cfg.lastSuccessAt
       &&Date.now()-new Date(cfg.lastSuccessAt).getTime()<PISTACHE_BACKUP_HOURLY_MS){
-      const clean=sanitizeStateForPistacheBackup(state,token);
+      const clean=sanitizeStateForTommyBackup(state,token);
       if(pistacheBackupFingerprint(clean)===cfg.lastFingerprint)return {ok:true,skipped:true};
     }
     pistacheBackupInFlight=true;
-    cfg.lastAttemptAt=new Date().toISOString();savePistacheBackupConfig(cfg);
+    cfg.lastAttemptAt=new Date().toISOString();saveTommyBackupConfig(cfg);
     try{
-      const remote=await fetchPistacheBackupRemote(repo,token);
+      const remote=await fetchTommyBackupRemote(repo,token);
       const references=[cfg.lastCounters,remote.envelope?remote.envelope.compteurs:null];
       const guard=pistacheBackupGuard(counters,references,force);
       if(!guard.ok){
         cfg.blocked={reason:guard.reason,counters:counters,at:new Date().toISOString(),forceable:guard.forceable};
-        cfg.lastError=guard.reason;savePistacheBackupConfig(cfg);renderPistacheBackupStatus();
+        cfg.lastError=guard.reason;saveTommyBackupConfig(cfg);renderTommyBackupStatus();
         if(!manual){
-          const fp=pistacheBackupFingerprint(sanitizeStateForPistacheBackup(state,token));
+          const fp=pistacheBackupFingerprint(sanitizeStateForTommyBackup(state,token));
           if(fp!==pistacheBackupBlockedToastFingerprint){
             pistacheBackupBlockedToastFingerprint=fp;
-            showToast('⚠️ Sauvegarde Pistache refusée : état plus pauvre que la dernière sauvegarde. Voir Réglages.');
+            showToast('⚠️ Sauvegarde Tommy refusée : état plus pauvre que la dernière sauvegarde. Voir Réglages.');
           }
         }
         return {ok:false,blocked:true,error:guard.reason};
@@ -4830,10 +4868,10 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       if(remote.exists&&remote.invalid&&!force){
         const reason='Le fichier sauvegarde-auto.json existe déjà mais n’est pas une sauvegarde chiffrée CinéADN : envoi refusé pour ne pas l’écraser sans ton accord.';
         cfg.blocked={reason:reason,counters:counters,at:new Date().toISOString(),forceable:true};
-        cfg.lastError=reason;savePistacheBackupConfig(cfg);renderPistacheBackupStatus();
+        cfg.lastError=reason;saveTommyBackupConfig(cfg);renderTommyBackupStatus();
         return {ok:false,blocked:true,error:reason};
       }
-      const built=await encryptStateToPistacheEnvelope(state,token);
+      const built=await encryptStateToTommyEnvelope(state,token);
       const envelopeJson=JSON.stringify(built.envelope,null,2);
       const payload={
         message:'Sauvegarde automatique CinéADN — '+built.envelope.date,
@@ -4854,46 +4892,46 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
       cfg.lastCounters=built.envelope.compteurs;
       cfg.lastFingerprint=built.fingerprint;
       cfg.lastError='';cfg.blocked=null;
-      savePistacheBackupConfig(cfg);renderPistacheBackupStatus();
+      saveTommyBackupConfig(cfg);renderTommyBackupStatus();
       return {ok:true,counters:built.envelope.compteurs,date:built.envelope.date};
     }catch(e){
       const message=(e&&e.message)||'Envoi impossible pour le moment.';
       cfg.lastError=message;
       if(activating&&!cfg.enabled){/* jeton non conservé tant que le test n’a pas réussi */}
-      savePistacheBackupConfig(cfg);renderPistacheBackupStatus();
+      saveTommyBackupConfig(cfg);renderTommyBackupStatus();
       return {ok:false,error:message};
     }finally{
       pistacheBackupInFlight=false;
     }
   }
-  function schedulePistacheBackupAfterChange(){
-    const cfg=loadPistacheBackupConfig();
+  function scheduleTommyBackupAfterChange(){
+    const cfg=loadTommyBackupConfig();
     if(!cfg.enabled||!cfg.token)return;
     if(pistacheBackupDebounceTimer)clearTimeout(pistacheBackupDebounceTimer);
     pistacheBackupDebounceTimer=setTimeout(()=>{
       pistacheBackupDebounceTimer=null;
-      sendPistacheBackup({manual:false}).catch(()=>{});
+      sendTommyBackup({manual:false}).catch(()=>{});
     },PISTACHE_BACKUP_DEBOUNCE_MS);
   }
-  function checkPistacheBackupDue(){
-    const cfg=loadPistacheBackupConfig();
+  function checkTommyBackupDue(){
+    const cfg=loadTommyBackupConfig();
     if(!cfg.enabled||!cfg.token||pistacheBackupInFlight)return;
     const lastSuccess=cfg.lastSuccessAt?new Date(cfg.lastSuccessAt).getTime():0;
     if(lastSuccess&&Date.now()-lastSuccess<PISTACHE_BACKUP_HOURLY_MS)return;
     const lastAttempt=cfg.lastAttemptAt?new Date(cfg.lastAttemptAt).getTime():0;
     if(lastAttempt&&Date.now()-lastAttempt<PISTACHE_BACKUP_RETRY_MS)return;
-    sendPistacheBackup({manual:false}).catch(()=>{});
+    sendTommyBackup({manual:false}).catch(()=>{});
   }
   function pistacheBackupFieldValues(){
-    const cfg=loadPistacheBackupConfig();
+    const cfg=loadTommyBackupConfig();
     const tokenEl=document.getElementById('pistacheBackupTokenInput');
     const repoEl=document.getElementById('pistacheBackupRepoInput');
     const typedToken=tokenEl?String(tokenEl.value||'').trim():'';
     const typedRepo=repoEl?String(repoEl.value||'').trim():'';
     return {cfg:cfg,token:typedToken||cfg.token,repo:typedRepo||cfg.repo,typedToken:typedToken};
   }
-  function renderPistacheBackupStatus(populateFields){
-    const cfg=loadPistacheBackupConfig();
+  function renderTommyBackupStatus(populateFields){
+    const cfg=loadTommyBackupConfig();
     const statusEl=document.getElementById('pistacheBackupStatus');
     const tokenEl=document.getElementById('pistacheBackupTokenInput');
     const repoEl=document.getElementById('pistacheBackupRepoInput');
@@ -4905,6 +4943,10 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
         : 'Colle ici le jeton GitHub de sauvegarde';
     }
     if(forceBtn)forceBtn.style.display=(cfg.blocked&&cfg.blocked.forceable)?'':'none';
+    try{const etat=document.getElementById('etatAutoBackupInfo');if(etat){
+      etat.textContent='Sauvegarde automatique : '+(cfg.enabled
+        ? '✅ activée'+(cfg.lastSuccessAt?' · dernière réussie le '+new Date(cfg.lastSuccessAt).toLocaleString('fr-FR'):'')
+        : '⏸️ non activée (activation guidée par Tommy plus tard, aucun envoi).');}}catch(e){}
     if(!statusEl)return;
     const lines=[];
     lines.push(cfg.enabled?'✅ Activée : sauvegarde chiffrée envoyée après tes changements, puis toutes les heures tant que l’appli est ouverte.'
@@ -4918,76 +4960,76 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     statusEl.textContent=lines.join('\n');
     statusEl.style.whiteSpace='pre-line';
   }
-  async function activatePistacheBackup(){
+  async function activateTommyBackup(){
     const f=pistacheBackupFieldValues();
     if(!f.token){showToast('Colle d’abord ton jeton GitHub de sauvegarde.');const el=document.getElementById('pistacheBackupTokenInput');if(el)el.focus();return;}
     showToast('Test d’envoi de la sauvegarde chiffrée…');
-    const r=await sendPistacheBackup({manual:true,activating:true,token:f.token,repo:f.repo});
+    const r=await sendTommyBackup({manual:true,activating:true,token:f.token,repo:f.repo});
     if(r.ok){
       const tokenEl=document.getElementById('pistacheBackupTokenInput');if(tokenEl)tokenEl.value='';
-      renderPistacheBackupStatus(true);
+      renderTommyBackupStatus(true);
       showToast('✅ Sauvegarde automatique activée : '+pistacheBackupCountersLabel(r.counters)+'.');
     }else showToast('⚠️ '+(r.error||'Activation impossible.'));
   }
-  async function savePistacheBackupNow(){
+  async function saveTommyBackupNow(){
     const f=pistacheBackupFieldValues();
     if(!f.cfg.enabled){showToast('Active d’abord la sauvegarde avec « Activer et tester » : aucun envoi avant.');return;}
     showToast('Envoi de la sauvegarde chiffrée…');
-    const r=await sendPistacheBackup({manual:true,token:f.token,repo:f.repo});
+    const r=await sendTommyBackup({manual:true,token:f.token,repo:f.repo});
     if(r.ok){
       const tokenEl=document.getElementById('pistacheBackupTokenInput');if(tokenEl&&f.typedToken)tokenEl.value='';
-      renderPistacheBackupStatus(true);
+      renderTommyBackupStatus(true);
       showToast('✅ Sauvegarde envoyée : '+pistacheBackupCountersLabel(r.counters)+'.');
     }else showToast('⚠️ '+(r.error||'Envoi impossible.'));
   }
-  async function forcePistacheBackup(){
+  async function forceTommyBackup(){
     const f=pistacheBackupFieldValues();
     if(!confirm('Forcer l’envoi va écraser la sauvegarde précédente, même si ton état actuel est plus pauvre. Continuer ?'))return;
-    const r=await sendPistacheBackup({manual:true,force:true,activating:!f.cfg.enabled,token:f.token,repo:f.repo});
+    const r=await sendTommyBackup({manual:true,force:true,activating:!f.cfg.enabled,token:f.token,repo:f.repo});
     if(r.ok){
       const tokenEl=document.getElementById('pistacheBackupTokenInput');if(tokenEl)tokenEl.value='';
-      renderPistacheBackupStatus(true);
+      renderTommyBackupStatus(true);
       showToast('✅ Sauvegarde forcée envoyée : '+pistacheBackupCountersLabel(r.counters)+'.');
     }else showToast('⚠️ '+(r.error||'Envoi impossible.'));
   }
-  function disablePistacheBackup(){
-    const cfg=loadPistacheBackupConfig();
+  function disableTommyBackup(){
+    const cfg=loadTommyBackupConfig();
     if(!cfg.enabled&&!cfg.token){
       const typed=document.getElementById('pistacheBackupTokenInput');if(typed)typed.value='';
       showToast('La sauvegarde automatique est déjà désactivée.');return;
     }
     if(!confirm('Désactiver la sauvegarde automatique et effacer le jeton de ce téléphone ? Le fichier déjà envoyé sur GitHub restera en place, mais plus rien ne sera envoyé.'))return;
     cfg.enabled=false;cfg.token='';cfg.blocked=null;cfg.lastError='';
-    savePistacheBackupConfig(cfg);
+    saveTommyBackupConfig(cfg);
     if(pistacheBackupDebounceTimer){clearTimeout(pistacheBackupDebounceTimer);pistacheBackupDebounceTimer=null;}
     const tokenEl=document.getElementById('pistacheBackupTokenInput');if(tokenEl)tokenEl.value='';
-    renderPistacheBackupStatus(true);
+    renderTommyBackupStatus(true);
     showToast('⏸️ Sauvegarde automatique désactivée, jeton effacé de ce téléphone.');
   }
-  async function restorePistacheBackup(){
+  async function restoreTommyBackup(){
     const f=pistacheBackupFieldValues();
-    if(!f.token){alert('Entre d’abord ton jeton GitHub dans le champ ci-dessus, puis touche à nouveau « Restaurer la sauvegarde Pistache ».');return;}
+    if(!f.token){alert('Entre d’abord ton jeton GitHub dans le champ ci-dessus, puis touche à nouveau « Restaurer la sauvegarde Tommy ».');return;}
     if(!pistacheBackupRepoValid(f.repo)){alert('Nom de dépôt invalide : il doit ressembler à « yoannjourdan1-cloud/cineadn-sauvegarde ».');return;}
     try{
       showToast('Récupération de la sauvegarde chiffrée…');
-      const remote=await fetchPistacheBackupRemote(f.repo,f.token);
+      const remote=await fetchTommyBackupRemote(f.repo,f.token);
       if(!remote.exists){alert('Aucune sauvegarde trouvée dans ce dépôt pour le moment. Rien n’a été modifié.');return;}
       if(!remote.envelope){alert('Le fichier trouvé n’est pas une sauvegarde chiffrée CinéADN. Rien n’a été modifié.');return;}
-      const decrypted=await decryptPistacheEnvelope(remote.envelope,f.token);
+      const decrypted=await decryptTommyEnvelope(remote.envelope,f.token);
       const dateLabel=decrypted.date?new Date(decrypted.date).toLocaleString('fr-FR'):'date inconnue';
       const current=pistacheBackupCounters(state);
-      if(!confirm('Sauvegarde Pistache du '+dateLabel+'\nContenu : '+pistacheBackupCountersLabel(decrypted.compteurs)+'\nTon appli maintenant : '+pistacheBackupCountersLabel(current)+'\n\nFusionner cette sauvegarde dans ton appli (comme « Restaurer une sauvegarde », sans rien effacer) ?')){
+      if(!confirm('Sauvegarde Tommy du '+dateLabel+'\nContenu : '+pistacheBackupCountersLabel(decrypted.compteurs)+'\nTon appli maintenant : '+pistacheBackupCountersLabel(current)+'\n\nFusionner cette sauvegarde dans ton appli (comme « Restaurer une sauvegarde », sans rien effacer) ?')){
         showToast('Restauration annulée, rien n’a été modifié.');return;
       }
       const result=mergeIncomingBackup(decrypted.data);
-      alert('♻️ Restauration Pistache terminée.\n'+result.msg);
-      offerUndo('Sauvegarde Pistache fusionnée : '+result.after.works+' notée(s), '+result.after.unseen+' de côté, '+result.after.actors+' talent(s)',result.snap);
+      alert('♻️ Restauration Tommy terminée.\n'+result.msg);
+      offerUndo('Sauvegarde Tommy fusionnée : '+result.after.works+' notée(s), '+result.after.unseen+' de côté, '+result.after.actors+' talent(s)',result.snap);
     }catch(e){
       alert('⚠️ '+((e&&e.message)||'Restauration impossible.')+' Rien n’a été modifié.');
     }
   }
   // Fusion d'une sauvegarde entrante (fichier JSON, enveloppe chiffrée
-  // ou sauvegarde Pistache) : même comportement que l'ancien
+  // ou sauvegarde Tommy) : même comportement que l'ancien
   // « Restaurer une sauvegarde », rien n'est effacé.
   function mergeIncomingBackup(incoming){
     const inWorks=(incoming.works||[]).filter(w=>w&&w.title).length;
@@ -5015,6 +5057,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     state.excludedTitles=mergeExcludedTitles(state.excludedTitles,incoming.excludedTitles);
     state.notSeenTitles=[...(state.notSeenTitles||[]),...(incoming.notSeenTitles||[]),...(incoming.notSeen||[]),...(incoming.skippedTitles||[]),...(incoming.passedTitles||[])].map(x=>typeof x==='string'?{title:x}:x).filter(x=>x&&x.title); migrateNotSeenTitles();
     state.refusals=dedupeRefusals([...(state.refusals||[]),...(incoming.refusals||[])]);
+    state.refusalCancellations=[...(state.refusalCancellations||[]),...(incoming.refusalCancellations||[])];state.refusalCancellations=applyRefusalCancellations(state);
     state.platforms=[...new Set([...(state.platforms||[]),...(incoming.platforms||[])])];
     normalizeStateTypes();pruneHandledRecommendations();saveState();init();
     const after={works:(state.works||[]).length,unseen:(state.unseen||[]).length,actors:(state.actors||[]).length};
@@ -5023,17 +5066,17 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     if(!addedW&&!addedU&&!addedA)msg+='\n\nRien de nouveau ajouté : tout le contenu de cette sauvegarde était déjà dans ton appli (sauvegarde plus ancienne que ton état actuel, par exemple). Tes données actuelles sont intactes.';
     return {msg:msg,snap:snap,before:before,after:after};
   }
-  function initPistacheBackup(){
-    renderPistacheBackupStatus(true);
+  function initTommyBackup(){
+    renderTommyBackupStatus(true);
     if(pistacheBackupInitDone)return;
     pistacheBackupInitDone=true;
     // À l'ouverture : si la dernière sauvegarde date de plus d'une
     // heure, envoi silencieux après quelques secondes.
-    setTimeout(checkPistacheBackupDue,4000);
+    setTimeout(checkTommyBackupDue,4000);
     // Toutes les heures tant que l'appli est ouverte (vérification
     // chaque minute, nouvel essai espacé en cas d'échec réseau).
-    setInterval(checkPistacheBackupDue,60*1000);
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkPistacheBackupDue();});
+    setInterval(checkTommyBackupDue,60*1000);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkTommyBackupDue();});
   }
   /* PISTACHE-BACKUP-END */
 
@@ -5051,11 +5094,11 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     const reader=new FileReader();
     reader.onload=async e=>{try{
       let incoming=JSON.parse(e.target.result);
-      // Enveloppe chiffrée (sauvegarde-auto.json rendue par Pistache) :
+      // Enveloppe chiffrée (sauvegarde-auto.json rendue par Tommy) :
       // déchiffrée avec le jeton des Réglages, confirmation, puis fusion.
-      if(isPistacheEncryptedEnvelope(incoming)){
+      if(isTommyEncryptedEnvelope(incoming)){
         const f=pistacheBackupFieldValues();
-        const decrypted=await decryptPistacheEnvelope(incoming,f.token);
+        const decrypted=await decryptTommyEnvelope(incoming,f.token);
         const dateLabel=decrypted.date?new Date(decrypted.date).toLocaleString('fr-FR'):'date inconnue';
         if(!confirm('Sauvegarde chiffrée du '+dateLabel+'\nContenu : '+pistacheBackupCountersLabel(decrypted.compteurs)+'\nTon appli maintenant : '+pistacheBackupCountersLabel(pistacheBackupCounters(state))+'\n\nFusionner cette sauvegarde dans ton appli (sans rien effacer) ?')){
           showToast('Restauration annulée, rien n’a été modifié.');event.target.value='';return;
@@ -5156,10 +5199,24 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     const countEl=document.getElementById('refusalsCount');
     if(countEl)countEl.textContent=list.length?'· '+list.length+' titre'+(list.length>1?'s':''):'';
     if(!list.length){box.innerHTML='<div class="section-sub">Aucun refus enregistré pour le moment.</div>';return;}
-    box.innerHTML=list.slice(0,40).map(x=>{
+    box.innerHTML=list.slice(0,40).map((x,i)=>{
       const when=x.at?new Date(x.at).toLocaleDateString('fr-FR'):'';
-      return '<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid rgba(255,255,255,.08)"><span><strong>'+esc(x.title)+'</strong>'+(x.year?' <span style="color:var(--text-muted)">('+esc(x.year)+')</span>':'')+'</span><span style="text-align:right;color:var(--text-muted)">'+esc(refusalReasonLabel(x.reason))+(when?'<br><small>'+esc(when)+'</small>':'')+'</span></div>';
-    }).join('')+(list.length>40?'<div class="section-sub" style="margin-top:8px;">… et '+(list.length-40)+' refus plus anciens, conservés dans la sauvegarde.</div>':'');
+      return '<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid rgba(255,255,255,.08)"><span><strong>'+esc(x.title)+'</strong>'+(x.year?' <span style="color:var(--text-muted)">('+esc(x.year)+')</span>':'')+'<br><button type="button" class="btn-secondary" style="margin-top:6px;padding:6px 10px;font-size:12px;" onclick="cancelRefusal('+i+')">Annuler ce refus</button></span><span style="text-align:right;color:var(--text-muted)">'+esc(refusalReasonLabel(x.reason))+(when?'<br><small>'+esc(when)+'</small>':'')+'</span></div>';
+    }).join('')+(list.length>40?'<div class="section-sub" style="margin-top:8px;">… et '+(list.length-40)+' refus plus anciens, conservés dans la sauvegarde. Annule d’abord ceux affichés pour faire remonter les suivants.</div>':'');
+  }
+  // v31 (validé par Yo) : annuler un refus rend le titre proposable.
+  // Retire refus + exclusion + masquage, pose une trace datée pour
+  // que la fusion des copies ne le ressuscite pas, annulation
+  // immédiate possible via le toast (offerUndo).
+  function cancelRefusal(index){
+    const list=dedupeRefusals(state.refusals||[]);
+    const item=list[index]; if(!item)return;
+    const snap=snapshotState();
+    const record={title:item.title,originalTitle:item.originalTitle||item.title,year:item.year||'',tmdbId:item.tmdbId||null,mediaType:item.mediaType||'',type:item.type||'',at:new Date().toISOString()};
+    state.refusalCancellations=[...(state.refusalCancellations||[]).filter(c=>!sameWork(c,record)),record];
+    state.refusalCancellations=applyRefusalCancellations(state);
+    saveState();renderRefusals();renderRecommendations();renderCatalogGrid(catalogSearchMode);renderUnseen();
+    offerUndo('↩️ Refus annulé : « '+item.title+' » peut à nouveau t’être proposé',snap);
   }
   const ADN_THEMES=[
     {id:'surnaturel',label:'Surnaturel / mythologie / pouvoirs',fine:15,conf:2,cap:17,genres:[14,10765],re:/surnaturel|fantôme|fantome|démon|demon|possession|maison hantée|mythologie|déesse|pouvoirs? surnaturel|occulte|paranormal|esprit vengeur|ghost|haunted|supernatural|mythology|witch|demon/},
@@ -5905,7 +5962,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
   // reste ancienne, BANDEAU VISIBLE avec bouton de rechargement forcé.
   // Jamais de rechargement pendant une notation en cours : le bandeau
   // attend, les données locales ne sont jamais touchées.
-  const APP_VERSION='2026-12-26.30';
+  const APP_VERSION='2026-12-26.31';
   let appVersionCheckAt=0;
   let pendingAppVersion='';
   function versionNumber(v){
@@ -5995,7 +6052,7 @@ ${[...allSeen, ...state.dismissed, ...alreadyQueued].join(', ') || 'Aucune'}
     setTimeout(()=>{try{backfillCreators();}catch(e){}},8000);
     try{initTonightOpen();}catch(e){}
     try{refreshLocalCopiesInfo();}catch(e){}
-    try{initPistacheBackup();}catch(e){}
+    try{initTommyBackup();}catch(e){}
     if(recoveredFromBackupInfo)setTimeout(()=>showToast('♻️ Tes données ont été restaurées depuis la copie de sécurité : '+recoveredFromBackupInfo.works+' notée(s), '+recoveredFromBackupInfo.unseen+' de côté.'),600);
     if(state.lastExportAt&&Date.now()-new Date(state.lastExportAt).getTime()>30*86400000)setTimeout(()=>showToast('💾 Pense à exporter une sauvegarde CinéADN dans Réglages.'),1200);
   }
